@@ -113,6 +113,7 @@ function template1init(){
       }
       if(i > 0) problem.classList.add("hiddenuntilstart");
     }
+    template1updateinput();
   }, currentheight == newheight ? 0 : 100);
 
   matchdifficulty();
@@ -171,6 +172,18 @@ function template1type(e){
 
 }
 
+function template1updateinput(){
+  let problem = problemlist[problemindex];
+  let mode = problem == undefined ? {} : modes[problem[0]];
+  let input = document.getElementById("template1input");
+  let hint = document.getElementById("template1inputhint");
+
+  input.placeholder = mode.inputPlaceholder || "Type here";
+  input.classList.toggle("expressioninput", mode.submitOnEnter === true);
+  hint.textContent = mode.inputHint || "";
+  hint.style.display = mode.inputHint ? "" : "none";
+}
+
 function template1enter(e, press=false){
 
     if(totalproblems != null && problemindex == totalproblems + 1){
@@ -194,6 +207,8 @@ function template1enter(e, press=false){
     let mainproblemindex = problemindex;
     let problemtype = problemlist[problemindex][0];
 
+    // Expressions can be correct before the user has finished typing an exponent.
+    if(modes[problemtype].submitOnEnter && e.key != "Enter") return;
 
     let problem = problemlist[problemindex]
 
@@ -309,6 +324,7 @@ function template1enter(e, press=false){
 
     }
 
+    template1updateinput();
 
     if(voicemodeenabled){
 
