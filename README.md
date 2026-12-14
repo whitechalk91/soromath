@@ -6,3 +6,58 @@
 <h1>In soromath, you practice your mental math</h1>
 <h1>There are many things to customize, such as different modes, flash anzan, and even a voice-mode.</h1>
 <h1><b>Made using HTML + Javascript + CSS</b></h1>
+
+## Prime factorization practice
+
+Open `index.html` in a browser, choose **mode**, select **prime factorization**,
+and deselect **addition** to practice only factoring. Solve the starting `12 =`
+problem to begin the test; this warm-up does not count toward your score.
+
+Enter only prime factors, in any order, then press **Enter**. For example, 12
+accepts `2*2*3`, `3 × 2 × 2`, or `2^2*3`. You can also use `x` or `·` to
+multiply. Composite factors such as `4*3` are rejected. For a prime number such
+as 13, enter `13`.
+
+- **Easy:** numbers from 2 to 100.
+- **Medium:** numbers from 2 to 1,000.
+- **Hard:** numbers from 2 to 10,000.
+- **Custom:** set a number range using the gear beside the mode (2 to 1,000,000).
+
+The mode uses the existing timer, problem-count sessions, voice mode, scores,
+live corrections, and end-of-test answer review. Select multiple modes to mix
+factoring with other exercises. Settings are saved in the browser.
+
+## Times tables from 11 to 25
+
+Choose **mode** to find separate categories named **11 times table**, **12 times
+table**, and so on through **25 times table**. Each category practices that number
+multiplied by 1 through 25, in random order. Deselect other modes to practice one
+table, or select several tables to mix them.
+
+Answer the starting multiplication by 1 to begin the session. This warm-up does
+not count toward your score. The tables use the existing timer, problem-count
+sessions, voice mode, answer review, and Personal Stats categories. Their range
+stays at 1–25 for all difficulty settings.
+
+## Fundamental mathematical properties
+
+Use the **a+b / Math properties** navigation button to review all ten rules:
+commutative addition and multiplication, associative addition and multiplication,
+the distributive property, additive and multiplicative identities, the zero
+property, and additive and multiplicative inverses. Each row has a **Practice**
+button, and **Practice all properties** starts a mixed session.
+
+Fill in `?` and press **Enter**. For example, `3 + 5 = ? + 3` expects `5`,
+`7 + ? = 0` expects `-7`, and `5 × ? = 1` expects `1/5` or `0.2`.
+Equivalent fractions are accepted. Use an exact fraction for repeating decimals,
+such as `1/3`. Zero is excluded from generated example numbers, so reciprocal
+questions always have an answer.
+
+Example numbers range from 1–9 on easy, 1–25 on medium, and 1–99 on hard. Custom
+ranges support 1–999. The modes work with existing scores, answer review, voice
+mode, mixed practice, and Personal Stats.
+
+This fork is maintained at https://github.com/whitechalk91/soromath, based on
+WarpRomo/soromath. The original license and attribution are preserved.
+
+Run all checks with `node --test tests/*.test.cjs`.
