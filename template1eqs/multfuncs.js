@@ -46,10 +46,37 @@ let multpreset = {
 }
 
 
+function createtimestablemodes(){
+  let tables = {};
+
+  for(let number = 11; number <= 25; number++){
+    let name = number + " times table";
+    tables[name] = {
+      id: "timestable" + number,
+      name: name,
+      template: "template1equation",
+      addproblem: addmult,
+      ontype: multtype,
+      getanswer: multanswer,
+      validate: multvalidate,
+      speechText: multspeech,
+      startingProblem: [number, 1],
+      inputHint: "Practice " + number + " × 1 through " + number + " × 25. Select multiple tables to mix your practice.",
+      settings: {
+        range1: [number, number],
+        range2: [1, 25],
+        range3: []
+      }
+    };
+  }
+
+  return tables;
+}
+
 function addmult(main=false,self=multpreset,name=null){
 
-  let num1 = Math.floor(Math.random() * (self.settings.range1[1] - self.settings.range1[0] + 1) + self.settings.range1[0]);
-  let num2 = Math.floor(Math.random() * (self.settings.range2[1] - self.settings.range2[0] + 1) + self.settings.range2[0]);
+  let num1 = Math.floor(Math.random() * (self.settings.range1[1] - self.settings.range1[0] + 1)) + self.settings.range1[0];
+  let num2 = Math.floor(Math.random() * (self.settings.range2[1] - self.settings.range2[0] + 1)) + self.settings.range2[0];
 
   if(self.settings.range3 != undefined && self.settings.range3.length != 0){
 
@@ -57,15 +84,16 @@ function addmult(main=false,self=multpreset,name=null){
 
     let val = Math.floor( Math.floor( Math.random() * range.length ) / 4 ) * 4;
 
-    num1 = Math.floor(Math.random() * (range[val+1] - range[val] + 1) + range[val] );
-    num2 = Math.floor(Math.random() * (range[val+3] - range[val+2] + 1) + range[val+2] );
+    num1 = Math.floor(Math.random() * (range[val+1] - range[val] + 1)) + range[val];
+    num2 = Math.floor(Math.random() * (range[val+3] - range[val+2] + 1)) + range[val+2];
 
   }
 
   if(main == false) problemlist.push([name, [num1,num2]]);
   else{
-     num1 = 0
-     num2 = 0
+     let starter = self.startingProblem || [0, 0];
+     num1 = starter[0];
+     num2 = starter[1];
      problemlist.push([name, [num1,num2]]);
   }
 
