@@ -1,7 +1,7 @@
 const synth = window.speechSynthesis;
 
 
-let tabs = ["flashproblems", "generalsettings", "flashprofile"];
+let tabs = ["flashproblems", "mathproperties", "generalsettings", "flashprofile"];
 let currenttab = "flashproblems";
 
 let currentmode = ["addition"];
@@ -29,6 +29,8 @@ let templates = {
 let modes = {
   "addition": additionpreset,
   "multiplication": multpreset,
+  ...createtimestablemodes(),
+  ...createmathpropertymodes(),
   "subtraction": subtractionpreset,
   "division": divisionpreset,
   "percentages":percentagepreset,
@@ -36,6 +38,7 @@ let modes = {
   "exponents": powerpreset,
   "quadratics": quadraticpreset,
   "Nth Roots": rootpreset,
+  "prime factorization": primefactorpreset,
   "linear equations": linearpreset,
   "trigonometry":trigpreset,
   "clock to time": clockpreset,
@@ -342,6 +345,7 @@ function init(){
   }
 
   loadgeneralsettings();
+  initmathpropertyreference();
 
   restarttest();
 
