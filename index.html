@@ -28,10 +28,11 @@
 
   <link rel="stylesheet" href="styles/buttons.css">
   <link rel="stylesheet" href="styles/styles.css">
-  <link rel="stylesheet" href="styles/equation.css">
+  <link rel="stylesheet" href="styles/equation.css?v=20261214">
+  <link rel="stylesheet" href="styles/mathproperties.css?v=20261214">
   <link rel="stylesheet" href="styles/options.css">
   <link rel="stylesheet" href="styles/toppart.css">
-  <link rel="stylesheet" href="styles/modeselect.css">
+  <link rel="stylesheet" href="styles/modeselect.css?v=20261212">
   <link rel="stylesheet" href="styles/themeselect.css">
   <link rel="stylesheet" href="styles/finishscreen.css">
   <link rel="stylesheet" href="styles/voice.css">
@@ -40,7 +41,7 @@
 
   <link rel="stylesheet" href="styles/flashanzan.css">
 
-  <link rel="stylesheet" href="styles/profilemodeselect.css">
+  <link rel="stylesheet" href="styles/profilemodeselect.css?v=20261212">
 
   <link rel="stylesheet" href="styles/modesettings.css">
 
@@ -64,9 +65,9 @@
 
   <script src="flashanzanequation.js"></script>
 
-  <script src="template1equation.js"></script>
+  <script src="template1equation.js?v=20261214"></script>
   <script src="template1eqs/additionfuncs.js"></script>
-  <script src="template1eqs/multfuncs.js"></script>
+  <script src="template1eqs/multfuncs.js?v=20261212"></script>
   <script src="template1eqs/subtractionfuncs.js"></script>
   <script src="template1eqs/division.js"></script>
   <script src="template1eqs/fractionfuncs.js"></script>
@@ -98,6 +99,8 @@
   <script src="template1eqs/exceptdayfuncs.js"></script>
   <script src="template1eqs/exceptyearfuncs.js"></script>
   <script src="template1eqs/clockfuncs.js"></script>
+  <script src="template1eqs/primefactorfuncs.js"></script>
+  <script src="template1eqs/propertyfuncs.js?v=20261214"></script>
 
   <script src="options/themes.js"></script>
   <script src="options/options.js"></script>
@@ -113,7 +116,7 @@
   <script src="flashprofile/profilemodemenu.js"></script>
 
 
-  <script src="script.js"></script>
+  <script src="script.js?v=20261214"></script>
 
 </head>
 
@@ -131,6 +134,9 @@
       <img class="tabimg" src="images/flashproblems.png"></img>
 
     </button>
+    <button id="mathpropertiesbutton" class="zulubutton tabbutton" title="Math properties" aria-label="Math properties" onclick="switchtab('mathproperties')">
+      <span class="propertytablabel" aria-hidden="true">a+b</span>
+    </button>
     <button id="generalsettingsbutton" class="zulubutton tabbutton" onclick="showgeneralsettings()">
 
       <img class="tabimg" src="images/settings.png"></img>
@@ -146,7 +152,7 @@
       <img class="tabimg" src="images/discord.png"></img>
 
     </button>
-    <button id="githubbutton" class="zulubutton tabbutton" onclick="openInNewTab('https://github.com/WarpRomo/soromath')">
+    <button id="githubbutton" class="zulubutton tabbutton" onclick="openInNewTab('https://github.com/whitechalk91/soromath')">
 
       <img class="tabimg" src="images/github.png"></img>
 
@@ -154,6 +160,20 @@
 
 
   </div>
+
+  <section id="mathproperties" class="propertyreference" style="display:none" aria-labelledby="mathpropertiestitle">
+    <h1 id="mathpropertiestitle">Fundamental mathematical properties</h1>
+    <p>These should become second nature. Review a rule, then practice filling in the missing number.</p>
+    <button class="zulubutton propertypracticebutton" onclick="practiceproperties()">Practice all properties</button>
+    <div class="propertytablecontainer" role="region" aria-label="Mathematical properties reference" tabindex="0">
+      <table class="propertytable">
+        <thead><tr><th scope="col">Property</th><th scope="col">Rule</th><th scope="col">Example</th><th scope="col">Practice</th></tr></thead>
+        <tbody id="mathpropertyrows"></tbody>
+      </table>
+    </div>
+    <p class="propertynote">The multiplicative inverse requires a nonzero number: a ≠ 0.</p>
+    <p class="propertynote">For reciprocals, enter an exact fraction such as 1/3, or an equivalent decimal such as 0.2 for 1/5.</p>
+  </section>
 
   <div id="generalsettings" style="display:none">
     <div id="generalsettingsoptions">
@@ -390,7 +410,7 @@
 
           <div class="inpandexample">
             <div class="numrestart">
-              <input class="numinput maininput" placeholder="Type here" id="template1input" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput = "template1type(event); template1enter(event)" onkeypress = "template1enter(event,true)"></input>
+              <input class="numinput maininput" placeholder="Type here" id="template1input" aria-label="Your answer" aria-describedby="template1inputhint" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput = "template1type(event); template1enter(event)" onkeypress = "template1enter(event,true)"></input>
               <button id="voicerestart" class="zulubutton" onclick="revoiceproblem()" style="display: none">🗣️</button>
               <button id="restarttest" class="zulubutton" onclick="restarttest()">↻</button>
 
@@ -399,6 +419,8 @@
           </div>
 
         </div>
+
+        <p id="template1inputhint" style="display:none"></p>
 
       </div>
 
