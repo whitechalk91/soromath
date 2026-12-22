@@ -30,14 +30,22 @@ factoring with other exercises. Settings are saved in the browser.
 ## Times tables from 11 to 25
 
 Choose **mode** to find separate categories named **11 times table**, **12 times
-table**, and so on through **25 times table**. Each category practices that number
-multiplied by 1 through 25, in random order. Deselect other modes to practice one
-table, or select several tables to mix them.
+table**, and so on through **25 times table**. Open the gear beside a table to
+choose **×10 (1–10)** or **×25 (1–25)**, and **Multiplication (×)** or
+**Division (÷)**. Each table remembers its own choices in the browser.
 
-Answer the starting multiplication by 1 to begin the session. This warm-up does
-not count toward your score. The tables use the existing timer, problem-count
-sessions, voice mode, answer review, and Personal Stats categories. Their range
-stays at 1–25 for all difficulty settings.
+For example, the 11 table through ×10 practices `11 × 1` through `11 × 10`.
+Switching it to division practices `11 ÷ 11` through `110 ÷ 11`, with whole-number
+answers from 1 to 10. Deselect other modes to practice one table, or select
+several tables to mix them, including different operations and ranges.
+
+Answer the starting multiplication by 1 (or division of the table number by
+itself) to begin the session. This warm-up does not count toward your score.
+Changing a selected table's settings restarts the current practice session.
+The tables use the existing timer, problem-count sessions, voice mode, answer
+review, and Personal Stats categories. Easy, medium, and hard do not change
+your table range or operation. Existing settings default to multiplication
+through ×25.
 
 ## Fundamental mathematical properties
 
