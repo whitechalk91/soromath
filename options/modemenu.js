@@ -146,6 +146,8 @@ function modeinit(){
 
       settingsButton.classList.add("zulubutton");
       settingsButton.classList.add("modesettingsenter");
+      settingsButton.setAttribute("aria-label", "Settings for " + keys[num]);
+      settingsButton.title = "Settings for " + keys[num];
 
       let settingsImage = document.createElement("img");
       settingsImage.src = "images/settings.png";
