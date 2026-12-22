@@ -85,3 +85,38 @@
   width: 30px;
   height: 30px;
 }
+
+.timestablesettings{
+  padding: 70px 24px 24px;
+  color: var(--text_color);
+  font-family: var(--font_family);
+}
+
+.timestablesettings fieldset{
+  border: 0;
+  margin: 0 0 24px;
+  padding: 0;
+  min-width: 0;
+}
+
+.timestablesettings legend{
+  font-size: 25px;
+  margin-bottom: 10px;
+}
+
+.timestablesettings label{
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  cursor: pointer;
+}
+
+.timestablesettings input{
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.timestabledescription{
+  font-size: 16px;
+  line-height: 1.6;
+}
