@@ -218,7 +218,7 @@ function savedifficulty(){
 
   let difficultysettings = {};
 
-  let savekeys = ["range1", "range2", "range3", "range", "nonummode", "secondsmode", "preset"]
+  let savekeys = ["range1", "range2", "range3", "range", "nonummode", "secondsmode", "preset", "operation"]
 
   let keys = Object.keys(modes);
 
