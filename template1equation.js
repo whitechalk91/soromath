@@ -52,6 +52,7 @@ function template1finish(){
 
 function template1init(){
 
+  if(typeof focusResetClock === "function") focusResetClock();
 
   if(voicemodeenabled){
     if (synth.speaking) {
@@ -181,7 +182,8 @@ function template1updateinput(){
   input.placeholder = mode.inputPlaceholder || "Type here";
   input.classList.toggle("expressioninput", mode.submitOnEnter === true);
   hint.textContent = mode.inputHint || "";
-  hint.style.display = mode.inputHint ? "" : "none";
+  if(typeof focusIsDrill === "function" && focusIsDrill()) hint.textContent = focusInputHint(mode) || "";
+  hint.style.display = hint.textContent ? "" : "none";
 }
 
 function template1enter(e, press=false){
@@ -233,6 +235,10 @@ function template1enter(e, press=false){
     if( !(correct || e.key == "Enter" || correct == "fail") ) return;
 
     if(correct == "fail") correct = false;
+
+    if(problemindex > 0 && typeof focusRecordAnswer === "function"){
+      focusRecordAnswer(problemtype, problem[1], correct);
+    }
 
     if(!voicemodeenabled) input.value = "";
     else{
@@ -357,7 +363,12 @@ function addrandproblem(){
       nextproblem = "addition";
     }
 
-    problem = modes[nextproblem].addproblem(problemlist.length == 0, modes[nextproblem], name=nextproblem);
+    if(typeof focusIsDrill === "function" && focusIsDrill()){
+      problem = focusAddProblem(problemlist.length == 0);
+    }
+    else{
+      problem = modes[nextproblem].addproblem(problemlist.length == 0, modes[nextproblem], name=nextproblem);
+    }
 
 
     if(recentduplicate()){
