@@ -1,7 +1,7 @@
 const synth = window.speechSynthesis;
 
 
-let tabs = ["flashproblems", "mathproperties", "generalsettings", "flashprofile"];
+let tabs = ["flashproblems", "focustraining", "mathproperties", "generalsettings", "flashprofile"];
 let currenttab = "flashproblems";
 
 let currentmode = ["addition"];
@@ -346,6 +346,7 @@ function init(){
 
   loadgeneralsettings();
   initmathpropertyreference();
+  focusInit();
 
   restarttest();
 
