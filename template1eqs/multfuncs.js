@@ -49,7 +49,7 @@ let multpreset = {
 function createtimestablemodes(){
   let tables = {};
 
-  for(let number = 11; number <= 25; number++){
+  for(let number = 1; number <= 25; number++){
     let name = number + " times table";
     tables[name] = {
       id: "timestable" + number,
