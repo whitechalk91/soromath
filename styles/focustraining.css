@@ -1,0 +1,115 @@
+.focuspanel{
+  width: min(1220px, calc(100% - 32px));
+  box-sizing: border-box;
+  margin: 24px auto;
+  padding: 24px;
+  background: var(--window_background);
+  border: 2px solid var(--window_border);
+  border-radius: 10px;
+  color: var(--text_color);
+  font-family: var(--font_family);
+  line-height: 1.6;
+}
+
+.focuspanel h1{
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.3;
+  margin-top: 0;
+}
+
+.focuspanel h2{
+  font-size: 22px;
+  margin: 28px 0 12px;
+}
+
+.focussections, .focuscontrols, .focusbanner{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.focusaction{
+  font-size: 16px;
+  line-height: 1.4;
+  opacity: 0.85;
+  border-radius: 4px;
+}
+
+.focusselect{
+  width: auto;
+  max-width: 100%;
+  min-height: 38px;
+  padding: 6px 10px;
+  box-sizing: border-box;
+  font-size: 16px;
+}
+
+.focuscontrols{
+  margin: 18px 0;
+}
+
+.focusnote, .focusmethod{
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.focustablecontainer{
+  overflow-x: auto;
+  margin: 18px 0;
+}
+
+.focustable{
+  width: 100%;
+  min-width: 1000px;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: left;
+}
+
+.focustable th, .focustable td{
+  border-bottom: 1px solid var(--window_border);
+  padding: 12px 10px;
+  vertical-align: top;
+}
+
+.focustable td:first-child{
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+.focusmethod{
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid var(--window_border);
+  border-radius: 6px;
+}
+
+.focusmethod summary{
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.focusbanner{
+  justify-content: center;
+  width: fit-content;
+  max-width: calc(100% - 48px);
+  margin: 16px auto;
+  padding: 12px;
+  color: var(--text_color);
+  font-family: var(--font_family);
+  background: var(--window_background);
+  border: 1px solid var(--window_border);
+  border-radius: 6px;
+}
+
+.focusfinishtext{
+  max-width: 300px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px){
+  .focuspanel{ padding: 16px; }
+  .focussections .focusaction{ flex: 1 1 160px; }
+}
