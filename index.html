@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="styles/styles.css">
   <link rel="stylesheet" href="styles/equation.css?v=20261214">
   <link rel="stylesheet" href="styles/mathproperties.css?v=20261214">
+  <link rel="stylesheet" href="styles/focustraining.css?v=focus-calculations-1">
   <link rel="stylesheet" href="styles/options.css">
   <link rel="stylesheet" href="styles/toppart.css">
   <link rel="stylesheet" href="styles/modeselect.css?v=20261212">
@@ -65,9 +66,9 @@
 
   <script src="flashanzanequation.js"></script>
 
-  <script src="template1equation.js?v=20261214"></script>
+  <script src="template1equation.js?v=focus-calculations-1"></script>
   <script src="template1eqs/additionfuncs.js"></script>
-  <script src="template1eqs/multfuncs.js?v=times-table-options-1"></script>
+  <script src="template1eqs/multfuncs.js?v=focus-calculations-1"></script>
   <script src="template1eqs/subtractionfuncs.js"></script>
   <script src="template1eqs/division.js"></script>
   <script src="template1eqs/fractionfuncs.js"></script>
@@ -101,12 +102,14 @@
   <script src="template1eqs/clockfuncs.js"></script>
   <script src="template1eqs/primefactorfuncs.js"></script>
   <script src="template1eqs/propertyfuncs.js?v=20261214"></script>
+  <script src="focusstats.js?v=focus-calculations-1"></script>
+  <script src="focustraining.js?v=focus-calculations-1"></script>
 
   <script src="options/themes.js"></script>
   <script src="options/options.js"></script>
-  <script src="options/modemenu.js?v=times-table-options-1"></script>
+  <script src="options/modemenu.js?v=focus-calculations-1"></script>
 
-  <script src="template1eqs/finishtest.js"></script>
+  <script src="template1eqs/finishtest.js?v=focus-calculations-1"></script>
   <script src="template1eqs/cpmchart.js"></script>
   <script src="template1eqs/timer.js"></script>
 
@@ -116,7 +119,7 @@
   <script src="flashprofile/profilemodemenu.js"></script>
 
 
-  <script src="script.js?v=times-table-options-1"></script>
+  <script src="script.js?v=focus-calculations-1"></script>
 
 </head>
 
@@ -133,6 +136,9 @@
 
       <img class="tabimg" src="images/flashproblems.png"></img>
 
+    </button>
+    <button id="focustrainingbutton" class="zulubutton tabbutton" title="Problem calculations" aria-label="Problem calculations" onclick="focusOpen()">
+      <span class="propertytablabel" aria-hidden="true">Focus</span>
     </button>
     <button id="mathpropertiesbutton" class="zulubutton tabbutton" title="Math properties" aria-label="Math properties" onclick="switchtab('mathproperties')">
       <span class="propertytablabel" aria-hidden="true">a+b</span>
@@ -160,6 +166,44 @@
 
 
   </div>
+
+  <section id="focustraining" class="focuspanel" style="display:none" aria-labelledby="focustitle">
+    <h1 id="focustitle">Your problem calculations</h1>
+    <p>Find the calculations slowing your CPM and practice them separately. Each calculation is reassessed after five regular attempts.</p>
+    <h2>Regular practice</h2>
+    <div id="focusregularsections" class="focussections"></div>
+    <p class="focusnote">Use the gear beside a times table to change its range or operation. Nth Roots and Prime factorization use your current mode settings.</p>
+    <h2>Calculations to work on</h2>
+    <p id="focusprogresssummary" role="status"></p>
+    <div class="focuscontrols">
+      <button id="focuspracticeall" class="zulubutton focusaction" onclick="focusStartDrill()" disabled>Practice problem calculations</button>
+      <label for="focuslistfilter">Show</label>
+      <select id="focuslistfilter" class="numinput focusselect" onchange="focusRender()">
+        <option value="problems">Problem calculations</option>
+        <option value="all">All tracked calculations</option>
+      </select>
+    </div>
+    <p id="focusempty"></p>
+    <div class="focustablecontainer" role="region" aria-label="Tracked calculation results" tabindex="0">
+      <table class="focustable">
+        <thead><tr><th scope="col">Calculation</th><th scope="col">Section</th><th scope="col">Avg time</th><th scope="col">Section avg</th><th scope="col">Correct / 5</th><th scope="col">Why</th><th scope="col">Regular attempts</th><th scope="col">Practice</th></tr></thead>
+        <tbody id="focuscalculationrows"></tbody>
+      </table>
+    </div>
+    <details class="focusmethod">
+      <summary>How calculations are selected</summary>
+      <p>Your average response time for the last completed batch of five attempts is compared with other calculations in the same section and settings. A slow calculation is above the section average by the selected number of standard deviations, with a minimum difference of 0.3 seconds.</p>
+      <label for="focussensitivity">Slow-answer threshold</label>
+      <select id="focussensitivity" class="numinput focusselect" onchange="focusChangeSensitivity(this.value)">
+        <option value="1">1 deviation · more sensitive</option>
+        <option value="1.5" selected>1.5 deviations · recommended</option>
+        <option value="2">2 deviations · fewer flags</option>
+      </select>
+      <p>The speed baseline needs ten correct answers across at least three other calculations. Two mistakes or timeouts in five attempts also flag a calculation. Estimated extra time compares the five answers with the section average.</p>
+      <p>Warm-ups and voice practice are excluded. Time while this tab is hidden is excluded. Targeted practice does not change this list or your regular Personal Stats. Return to regular practice for the next five-attempt review. Recent practice is saved in this browser.</p>
+    </details>
+    <p id="focusstoragewarning" class="focusnote" role="status" style="display:none">Browser storage is full or unavailable. New progress is kept for this tab but may not survive closing it.</p>
+  </section>
 
   <section id="mathproperties" class="propertyreference" style="display:none" aria-labelledby="mathpropertiestitle">
     <h1 id="mathpropertiestitle">Fundamental mathematical properties</h1>
@@ -318,6 +362,10 @@
   </div>
 
   <div id = "flashproblems">
+    <div id="focuspracticebanner" class="focusbanner" style="display:none">
+      <span id="focuspracticelabel">Targeted practice</span>
+      <button class="zulubutton focusaction" onclick="focusStopDrill()">Return to regular practice</button>
+    </div>
     <div id="options">
       <div id = "optionsinner">
         <div class="option" id="timeoption">
@@ -453,6 +501,8 @@
         <p id="finishmode" class="finishtext">mode: addition</p>
         <p id="finishdifficulty" class="finishtext">difficulty: easy</p>
         <button id="nexttest" class="zulubutton" onclick="restarttest(); hidefinish()">Next test</button>
+        <p id="focusfinishsummary" class="finishtext focusfinishtext"></p>
+        <button class="zulubutton focusaction" onclick="focusOpen()">Problem calculations</button>
       </div>
 
       <div id="finishright">
