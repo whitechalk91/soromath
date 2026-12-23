@@ -60,10 +60,10 @@ function session(){
   return { context, math, questions, run, tables, elements };
 }
 
-test("all fifteen tables check every multiplication and division fact through ×10 and ×25", () => {
+test("all twenty-five tables check every multiplication and division fact through ×10 and ×25", () => {
   const { tables, math, questions } = session();
-  assert.equal(Object.keys(tables).length, 15);
-  for(let number = 11; number <= 25; number++){
+  assert.equal(Object.keys(tables).length, 25);
+  for(let number = 1; number <= 25; number++){
     const name = number + " times table";
     const mode = tables[name];
     assert.ok(mode, name);
@@ -91,7 +91,7 @@ test("all fifteen tables check every multiplication and division fact through ×
 
 test("each table starts with its own multiplication or division warm-up", () => {
   const { tables, questions, run } = session();
-  for(let number = 11; number <= 25; number++){
+  for(let number = 1; number <= 25; number++){
     const mode = tables[number + " times table"];
     const problem = mode.addproblem(true, mode, mode.name);
     assert.deepEqual(Array.from(questions.pop()[1]), [number, 1]);
@@ -121,7 +121,7 @@ test("difficulty changes preserve both range choices and operations, including a
     }
     for(const difficulty of ["easy", "medium", "hard"]){
     context.setdifficulty(difficulty);
-    for(let number = 11; number <= 25; number++){
+    for(let number = 1; number <= 25; number++){
       const mode = tables[number + " times table"];
       assert.equal(mode.settings.operation, operation);
       assert.deepEqual(Array.from(mode.settings.range2), [1, limit]);
