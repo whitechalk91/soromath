@@ -47,6 +47,7 @@ document.addEventListener("keydown", handlefinishenter);
 
 function starttest(){
 
+  if(typeof focusBeginSession === "function") focusBeginSession();
   lastcompleteraw = new Date().getTime();
   lastcomplete = new Date().getTime();
   teststarted = 0;
@@ -93,6 +94,8 @@ function finishtest(){
 
   if(totaltime != null) teststarted = totaltime;
 
+  if(typeof focusFinishSession === "function") focusFinishSession();
+
   document.getElementById("finishcorrect").innerHTML = stats[0] + " correct";
   document.getElementById("finishwrong").innerHTML = stats[1] + " wrong";
   renderfinishwronganswers();
@@ -126,10 +129,11 @@ function finishtest(){
   }
 
 
-  let modestring = currentmode.join("<br>")
+  let drilling = typeof focusIsDrill === "function" && focusIsDrill();
+  let modestring = (drilling ? focusDrillModes() : currentmode).join("<br>")
 
   document.getElementById("finishmode").innerHTML = "mode: \n" + modestring;
-  document.getElementById("finishdifficulty").innerHTML = "difficulty: " + (voicemodeenabled ? "voice " : "") + currentdifficulty;
+  document.getElementById("finishdifficulty").innerHTML = drilling ? "targeted practice" : "difficulty: " + (voicemodeenabled ? "voice " : "") + currentdifficulty;
 
   document.getElementById("finishtime").innerHTML = "time: " + (totaltime / 1000) + " seconds"
 
@@ -143,7 +147,7 @@ function finishtest(){
   document.getElementById("options").style.display = "none"
   document.getElementById("finishscreen").style.display = ""
 
-  if(!voicemodeenabled){
+  if(!voicemodeenabled && !(typeof focusIsDrill === "function" && focusIsDrill())){
 
     let addtime = totaltime;
     if(totaltime == null) addtime = teststarted;
