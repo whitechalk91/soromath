@@ -81,6 +81,8 @@ function modeinit(){
 
       if(e.target.classList.contains("modesettingsenter") || e.target.src != undefined) return;
 
+      if(typeof focusStopDrill === "function") focusStopDrill(false);
+
 
       if(buttonelem.classList.contains("modeselected")){
 
