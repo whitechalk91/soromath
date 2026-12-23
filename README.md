@@ -27,9 +27,9 @@ The mode uses the existing timer, problem-count sessions, voice mode, scores,
 live corrections, and end-of-test answer review. Select multiple modes to mix
 factoring with other exercises. Settings are saved in the browser.
 
-## Times tables from 11 to 25
+## Times tables from 1 to 25
 
-Choose **mode** to find separate categories named **11 times table**, **12 times
+Choose **mode** to find separate categories named **1 times table**, **2 times
 table**, and so on through **25 times table**. Open the gear beside a table to
 choose **×10 (1–10)** or **×25 (1–25)**, and **Multiplication (×)** or
 **Division (÷)**. Each table remembers its own choices in the browser.
@@ -46,6 +46,34 @@ The tables use the existing timer, problem-count sessions, voice mode, answer
 review, and Personal Stats categories. Easy, medium, and hard do not change
 your table range or operation. Existing settings default to multiplication
 through ×25.
+
+## Problem calculations and targeted practice
+
+Open **Focus / Problem calculations** for regular practice shortcuts: easy
+addition, multiplication tables 1–25, division facts from tables 1–10, squares
+from 1² to 25², Nth Roots, prime factorization, and the 12 times table. Nth Roots
+and prime factorization use your current settings; individual tables retain their
+×10 / ×25 range choices.
+
+The app records response time and correctness for new regular attempts. Each
+calculation is reviewed after five attempts, then after each further batch of
+five. The list stays unchanged during a partial batch. Commuted addition facts
+share progress, while different modes and settings have separate baselines.
+
+The default speed threshold is 1.5 standard deviations above the average for
+other calculations in the same section and settings, with a minimum gap of
+0.3 seconds. The comparison needs ten correct answers from at least three other
+calculations. You can choose 1, 1.5, or 2 deviations. Two mistakes or timeouts in
+five attempts also flag a calculation. Results show response times, accuracy,
+estimated extra time, and progress toward the next review.
+
+Choose **Practice problem calculations** for the whole list, or **Practice** on
+an individual row. Targeted practice replays the saved calculations using their
+normal answer rules. It does not update the problem list or regular Personal
+Stats. Use **Return to regular practice** for the next five-attempt reassessment.
+Warm-ups and voice practice are excluded; hidden-tab time is paused. Recent
+progress is saved in this browser. Old session history has no per-question
+timing, so individual calculation tracking begins with new answers.
 
 ## Fundamental mathematical properties
 
