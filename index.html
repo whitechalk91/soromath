@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="styles/equation.css?v=20261214">
   <link rel="stylesheet" href="styles/mathproperties.css?v=20261214">
   <link rel="stylesheet" href="styles/focustraining.css?v=focus-calculations-1">
+  <link rel="stylesheet" href="styles/reasoning.css?v=reasoning-modules-1">
   <link rel="stylesheet" href="styles/options.css">
   <link rel="stylesheet" href="styles/toppart.css">
   <link rel="stylesheet" href="styles/modeselect.css?v=20261212">
@@ -104,6 +105,9 @@
   <script src="template1eqs/propertyfuncs.js?v=20261214"></script>
   <script src="focusstats.js?v=focus-calculations-1"></script>
   <script src="focustraining.js?v=focus-calculations-1"></script>
+  <script src="reasoning-bank.js?v=reasoning-modules-1"></script>
+  <script src="reasoning-session.js?v=reasoning-modules-1"></script>
+  <script src="reasoning.js?v=reasoning-modules-1"></script>
 
   <script src="options/themes.js"></script>
   <script src="options/options.js"></script>
@@ -119,7 +123,7 @@
   <script src="flashprofile/profilemodemenu.js"></script>
 
 
-  <script src="script.js?v=focus-calculations-1"></script>
+  <script src="script.js?v=reasoning-modules-1"></script>
 
 </head>
 
@@ -139,6 +143,9 @@
     </button>
     <button id="focustrainingbutton" class="zulubutton tabbutton" title="Problem calculations" aria-label="Problem calculations" onclick="focusOpen()">
       <span class="propertytablabel" aria-hidden="true">Focus</span>
+    </button>
+    <button id="reasoningbutton" class="zulubutton tabbutton" title="GMAT reasoning" aria-label="GMAT reasoning" onclick="reasoningOpen()">
+      <span class="propertytablabel" aria-hidden="true">GMAT</span>
     </button>
     <button id="mathpropertiesbutton" class="zulubutton tabbutton" title="Math properties" aria-label="Math properties" onclick="switchtab('mathproperties')">
       <span class="propertytablabel" aria-hidden="true">a+b</span>
@@ -166,6 +173,81 @@
 
 
   </div>
+
+  <section id="reasoning" class="reasoning-panel" style="display:none" aria-labelledby="reasoningtitle">
+    <h1 id="reasoningtitle">GMAT reasoning</h1>
+    <p>Practice the reasoning before the calculation: translate the language, then identify every group that qualifies.</p>
+    <div class="reasoning-modules" role="group" aria-label="Choose a reasoning module">
+      <button id="reasoningmodule-language" class="zulubutton reasoning-module" aria-pressed="true" onclick="reasoningSelectModule('language')">Module 1 · Language translation</button>
+      <button id="reasoningmodule-groups" class="zulubutton reasoning-module" aria-pressed="false" onclick="reasoningSelectModule('groups')">Module 2 · Group selection</button>
+    </div>
+    <h2 id="reasoningmoduletitle">Module 1 · Language translation</h2>
+    <div class="reasoning-metrics" aria-label="Current session statistics">
+      <p>Accuracy <strong id="reasoningaccuracy">—</strong></p>
+      <p>Average time <strong id="reasoningaverage">—</strong></p>
+      <p>Streak <strong id="reasoningstreak">0</strong></p>
+    </div>
+    <p id="reasoningwelcome">Choose a module to begin a 20-question session.</p>
+    <div id="reasoningexercise" style="display:none">
+      <div class="reasoning-question-heading">
+        <h3 id="reasoningquestiontitle" tabindex="-1">Question 1 of 20</h3>
+        <span id="reasoningcategory" class="reasoning-category"></span>
+      </div>
+      <p id="reasoningcontext" class="reasoning-context"></p>
+      <blockquote id="reasoningprompt" class="reasoning-prompt"></blockquote>
+      <p id="reasoningdefinition"></p>
+      <form id="reasoningform" onsubmit="return reasoningCheck(event)">
+        <fieldset class="reasoning-fieldset">
+          <legend id="reasoningchoicelegend">Choose one translation</legend>
+          <div id="reasoningchoices" class="reasoning-choices"></div>
+        </fieldset>
+        <div class="reasoning-actions">
+          <button id="reasoningcheck" type="submit" class="zulubutton reasoning-action" disabled>Check answer</button>
+        </div>
+      </form>
+      <div id="reasoningfeedback" class="reasoning-feedback" role="status" style="display:none">
+        <h3 id="reasoningfeedbacktitle" tabindex="-1"></h3>
+        <p id="reasoningcorrectanswer" class="reasoning-correct-answer"></p>
+        <p id="reasoningexplanation"></p>
+        <p id="reasoninggroupcorrections"></p>
+      </div>
+      <div id="reasoningvennwrap" class="reasoning-venn-wrap" style="display:none">
+        <h3>Which regions qualify?</h3>
+        <div id="reasoningvenn"></div>
+        <div class="reasoning-legend" aria-label="Venn diagram feedback legend">
+          <span>✓ Correct group selected</span><span>! Correct group missed</span><span>× Extra selection</span><span>— Not required</span>
+        </div>
+      </div>
+      <div class="reasoning-actions">
+        <button id="reasoningnext" type="button" class="zulubutton reasoning-action" style="display:none" onclick="reasoningNext()">Next question</button>
+      </div>
+    </div>
+    <div id="reasoningresults" class="reasoning-results" style="display:none">
+      <h3 id="reasoningresulttitle" tabindex="-1">Session complete</h3>
+      <p id="reasoningresultsummary"></p>
+      <details id="reasoningreview"><summary>Review incorrect answers</summary><ol id="reasoningreviewitems"></ol></details>
+    </div>
+    <div class="reasoning-footer">
+      <button class="zulubutton reasoning-action" onclick="reasoningNewSession()">Start a new 20-question session</button>
+      <details class="reasoning-guide">
+        <summary>Quick language and symbol guide</summary>
+        <dl>
+          <dt>At least n</dt><dd>x ≥ n · includes n</dd>
+          <dt>At most n</dt><dd>x ≤ n · includes n</dd>
+          <dt>Exactly n</dt><dd>x = n</dd>
+          <dt>Both</dt><dd>A ∧ B · the overlap only</dd>
+          <dt>Either or both</dt><dd>A ∨ B · includes the overlap</dd>
+          <dt>Not both</dt><dd>¬(A ∧ B) · includes Neither</dd>
+          <dt>Neither</dt><dd>¬(A ∨ B) · outside both circles</dd>
+          <dt>A only if B</dt><dd>A ⇒ B · B is necessary for A</dd>
+        </dl>
+        <p>The symbol ¬ means “not.” Read the variable definition each time: x may count held qualifications or missing qualifications.</p>
+      </details>
+      <p id="reasoninglifetime" class="reasoning-note"></p>
+      <p class="reasoning-note">Your answers, progress, and statistics are saved in this browser. Question timing pauses when you leave this tab or hide the page. Review time does not count toward the next answer.</p>
+      <p id="reasoningstoragewarning" class="reasoning-note" role="status" style="display:none">Browser storage is unavailable or full. You can keep practicing, but progress may not survive closing this page.</p>
+    </div>
+  </section>
 
   <section id="focustraining" class="focuspanel" style="display:none" aria-labelledby="focustitle">
     <h1 id="focustitle">Your problem calculations</h1>
