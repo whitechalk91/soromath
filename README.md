@@ -75,6 +75,31 @@ Warm-ups and voice practice are excluded; hidden-tab time is paused. Recent
 progress is saved in this browser. Old session history has no per-question
 timing, so individual calculation tracking begins with new answers.
 
+## GMAT reasoning: modules 1 and 2
+
+Open **GMAT / GMAT reasoning** in the navigation bar. Each module has a separate
+20-question session, accuracy, average answer time, streak, and saved progress.
+
+**Module 1 — Language translation:** select one of four mathematical expressions.
+Questions cover at least, at most, exactly, strict comparisons, held versus
+missing qualifications, negation, double negation, group language, and basic
+conditionals. Every question states its variable and domain. Distractors are
+checked for mathematical equivalence so exactly one choice is correct.
+
+**Module 2 — Interactive group selection:** independently select the first
+qualification only, the second only, both, or neither. Check the answer to see
+an explanation and a Venn diagram. Text and symbols distinguish correctly
+selected, missed, extra, and unneeded regions; feedback lists missed and extra
+groups explicitly. “Not both” includes Neither; “neither” means outside both.
+
+Use **Next question** after reviewing feedback. After 20 answers, see the session
+result and review incorrect answers. You can switch modules or reload without
+losing progress. Time pauses while this view or the browser tab is hidden, and
+review time is excluded. These modules save separately from arithmetic CPM,
+Personal Stats, and the Focus calculation list. Opening GMAT resets an active
+arithmetic session. A quick language and symbol guide is available below the
+questions.
+
 ## Fundamental mathematical properties
 
 Use the **a+b / Math properties** navigation button to review all ten rules:
