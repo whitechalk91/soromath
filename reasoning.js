@@ -1,15 +1,19 @@
 const reasoningStorageKey = "soromath.reasoning.v1";
+const reasoningModuleTitles = {
+  language: "Module 1 · Language translation", groups: "Module 2 · Interactive group selection",
+  formula: "Module 3 · Formula selection", numerical: "Module 4 · Numerical application"
+};
 let reasoningStorageError = false;
 function reasoningEmptyModule(){
   return { session: null, totals: { attempts: 0, correct: 0, timeMs: 0, completed: 0, bestStreak: 0 }, lastCompletedId: null };
 }
 function reasoningRead(){
-  const data = { version: 1, active: "language", modules: { language: reasoningEmptyModule(), groups: reasoningEmptyModule() } };
+  const data = { version: 1, active: "language", modules: Object.fromEntries(reasoningBank.kinds.map(kind => [kind, reasoningEmptyModule()])) };
   try{
     const saved = JSON.parse(localStorage.getItem(reasoningStorageKey));
     if(saved?.version !== 1) return data;
-    if(["language", "groups"].includes(saved.active)) data.active = saved.active;
-    for(const kind of ["language", "groups"]){
+    if(reasoningBank.kinds.includes(saved.active)) data.active = saved.active;
+    for(const kind of reasoningBank.kinds){
       const entry = saved.modules?.[kind];
       if(!entry) continue;
       const totals = entry.totals;
@@ -30,7 +34,7 @@ let reasoningTabActive = false;
 function reasoningCurrent(){ return reasoningData.modules[reasoningData.active]; }
 function reasoningSave(){
   const modules = {};
-  for(const kind of ["language", "groups"]){
+  for(const kind of reasoningBank.kinds){
     const entry = reasoningData.modules[kind];
     modules[kind] = { ...entry, session: reasoningSessions.pack(entry.session) };
   }
@@ -80,7 +84,7 @@ function reasoningFocusCurrent(){
   document.getElementById(session && reasoningSessions.finished(session) ? "reasoningresulttitle" : "reasoningquestiontitle").focus();
 }
 function reasoningSelectModule(kind){
-  if(!["language", "groups"].includes(kind)) return;
+  if(!reasoningBank.kinds.includes(kind)) return;
   reasoningPause();
   reasoningData.active = kind;
   if(!reasoningCurrent().session) reasoningCurrent().session = reasoningSessions.create(kind);
@@ -101,14 +105,15 @@ function reasoningChoose(value){
   const session = reasoningCurrent().session;
   if(!session || reasoningSessions.revealed(session) || reasoningSessions.finished(session)) return;
   session.selected = value;
-  document.getElementById("reasoningcheck").disabled = session.kind === "language" && value === null;
+  document.getElementById("reasoningcheck").disabled = !reasoningBank.validSelection(session.questions[session.index], value);
+  reasoningSave();
 }
 function reasoningCheck(event){
   if(event) event.preventDefault();
   const entry = reasoningCurrent();
   const session = entry.session;
   if(!session || reasoningSessions.revealed(session) || reasoningSessions.finished(session)) return false;
-  if(session.kind === "language" && session.selected === null) return false;
+  if(!reasoningBank.validSelection(session.questions[session.index], session.selected)) return false;
   reasoningPause();
   const response = reasoningSessions.submit(session, session.selected, session.elapsedMs);
   if(!response){ reasoningResume(); return false; }
@@ -136,7 +141,32 @@ function reasoningNext(){
 }
 function reasoningAnswerText(question, selected){
   if(question.kind === "groups") return reasoningBank.selectedNames(selected, question.context).join(", ") || "No groups";
+  if(question.kind === "numerical") return selected + " employees";
   return String.fromCharCode(65 + selected) + ": " + question.choices[selected].label;
+}
+
+function reasoningCountTable(target, question){
+  target.innerHTML = "";
+  if(!question.numbers) return;
+  const table = document.createElement("table");
+  table.classList.add("reasoning-data-table");
+  const caption = document.createElement("caption");
+  caption.textContent = "Employee qualification totals";
+  table.appendChild(caption);
+  const head = document.createElement("thead");
+  const heading = document.createElement("tr");
+  for(const title of ["Category", "Employees"]){
+    const cell = document.createElement("th"); cell.setAttribute("scope", "col"); cell.textContent = title; heading.appendChild(cell);
+  }
+  head.appendChild(heading); table.appendChild(head);
+  const body = document.createElement("tbody");
+  for(const [title, value] of [["Total (T)", question.numbers.total], [question.context.a + " (A)", question.numbers.a], [question.context.b + " (B)", question.numbers.b], ["Both (I)", question.numbers.both]]){
+    const row = document.createElement("tr");
+    const label = document.createElement("th"); label.setAttribute("scope", "row"); label.textContent = title;
+    const cell = document.createElement("td"); cell.textContent = String(value);
+    row.appendChild(label); row.appendChild(cell); body.appendChild(row);
+  }
+  table.appendChild(body); target.appendChild(table);
 }
 
 function reasoningVenn(question, selected){
@@ -202,8 +232,8 @@ function reasoningRender(){
   const kind = reasoningData.active;
   const entry = reasoningCurrent();
   const session = entry.session;
-  for(const module of ["language", "groups"]) document.getElementById("reasoningmodule-" + module).setAttribute("aria-pressed", String(module === kind));
-  document.getElementById("reasoningmoduletitle").textContent = kind === "language" ? "Module 1 · Language translation" : "Module 2 · Interactive group selection";
+  for(const module of reasoningBank.kinds) document.getElementById("reasoningmodule-" + module).setAttribute("aria-pressed", String(module === kind));
+  document.getElementById("reasoningmoduletitle").textContent = reasoningModuleTitles[kind];
   document.getElementById("reasoningstoragewarning").style.display = reasoningStorageError ? "" : "none";
   const totals = entry.totals;
   document.getElementById("reasoninglifetime").textContent = "Saved for this module: " + totals.completed + " completed sessions · " + totals.correct + "/" + totals.attempts + " answers correct · best streak " + totals.bestStreak;
@@ -223,7 +253,10 @@ function reasoningRender(){
       if(response.correct) return;
       const question = session.questions[index];
       const item = document.createElement("li");
-      for(const text of [question.prompt, question.definition, "Your answer: " + reasoningAnswerText(question, response.selected), "Correct answer: " + reasoningAnswerText(question, kind === "language" ? question.answerIndex : question.correctMask), question.explanation]){
+      if(question.numbers){
+        const data = document.createElement("div"); reasoningCountTable(data, question); item.appendChild(data);
+      }
+      for(const text of [question.prompt, question.definition, "Your answer: " + reasoningAnswerText(question, response.selected), "Correct answer: " + reasoningAnswerText(question, reasoningBank.answer(question)), question.explanation]){
         const paragraph = document.createElement("p"); paragraph.textContent = text; item.appendChild(paragraph);
       }
       review.appendChild(item);
@@ -236,24 +269,30 @@ function reasoningRender(){
   document.getElementById("reasoningquestiontitle").textContent = "Question " + (session.index + 1) + " of 20";
   document.getElementById("reasoningcategory").textContent = question.category;
   document.getElementById("reasoningcontext").textContent = "Two qualifications: A = " + question.context.a + "; B = " + question.context.b + ". Only these two count.";
+  reasoningCountTable(document.getElementById("reasoningdata"), question);
   document.getElementById("reasoningprompt").textContent = question.prompt;
-  document.getElementById("reasoningdefinition").textContent = kind === "language" ? question.definition : "Select every matching group. Each button is independent.";
-  document.getElementById("reasoningchoicelegend").textContent = kind === "language" ? "Choose one translation" : "Choose all matching groups";
+  document.getElementById("reasoningdefinition").textContent = kind === "groups" ? "Select every matching group. Each button is independent." : question.definition;
+  document.getElementById("reasoningchoicelegend").textContent = { language: "Choose one translation", groups: "Choose all matching groups", formula: "Choose the appropriate formula", numerical: "Calculate the number of employees" }[kind];
+  const numeric = document.getElementById("reasoningnumericanswer");
+  document.getElementById("reasoningnumericwrap").style.display = kind === "numerical" ? "" : "none";
+  numeric.disabled = kind !== "numerical" || revealed;
+  numeric.value = kind === "numerical" ? String(session.selected) : "";
   const options = document.getElementById("reasoningchoices");
   options.innerHTML = "";
-  const labels = kind === "language" ? question.choices.map((choice, index) => String.fromCharCode(65 + index) + " · " + choice.label) : reasoningBank.groupNames(question.context);
+  options.style.display = kind === "numerical" ? "none" : "";
+  const labels = kind === "groups" ? reasoningBank.groupNames(question.context) : question.choices.map((choice, index) => String.fromCharCode(65 + index) + " · " + choice.label);
   labels.forEach((text, index) => {
     const label = document.createElement("label"); label.classList.add("reasoning-choice");
-    const input = document.createElement("input"); input.type = kind === "language" ? "radio" : "checkbox";
+    const input = document.createElement("input"); input.type = kind === "groups" ? "checkbox" : "radio";
     input.name = "reasoning-answer"; input.value = String(index);
-    input.checked = kind === "language" ? session.selected === index : Boolean(session.selected & (1 << index));
+    input.checked = kind === "groups" ? Boolean(session.selected & (1 << index)) : session.selected === index;
     input.disabled = revealed;
-    input.onchange = () => reasoningChoose(kind === "language" ? index : input.checked ? session.selected | (1 << index) : session.selected & ~(1 << index));
+    input.onchange = () => reasoningChoose(kind === "groups" ? input.checked ? session.selected | (1 << index) : session.selected & ~(1 << index) : index);
     const caption = document.createElement("span"); caption.textContent = text;
     label.appendChild(input); label.appendChild(caption);
     if(revealed){
-      const expected = kind === "language" ? question.answerIndex === index : Boolean(question.correctMask & (1 << index));
-      const selected = kind === "language" ? session.selected === index : Boolean(session.selected & (1 << index));
+      const expected = kind === "groups" ? Boolean(question.correctMask & (1 << index)) : question.answerIndex === index;
+      const selected = kind === "groups" ? Boolean(session.selected & (1 << index)) : session.selected === index;
       if(expected || selected){
         const status = expected ? selected ? "correct" : "missed" : "extra";
         label.classList.add(status);
@@ -263,7 +302,7 @@ function reasoningRender(){
     options.appendChild(label);
   });
   document.getElementById("reasoningcheck").style.display = revealed ? "none" : "";
-  document.getElementById("reasoningcheck").disabled = kind === "language" && session.selected === null;
+  document.getElementById("reasoningcheck").disabled = !reasoningBank.validSelection(question, session.selected);
   document.getElementById("reasoningnext").style.display = revealed ? "" : "none";
   document.getElementById("reasoningnext").textContent = session.index === 19 ? "See session results" : "Next question";
   document.getElementById("reasoningfeedback").style.display = revealed ? "" : "none";
@@ -271,7 +310,7 @@ function reasoningRender(){
   if(revealed){
     const response = session.responses[session.index];
     document.getElementById("reasoningfeedbacktitle").textContent = response.correct ? "Correct" : "Not quite";
-    document.getElementById("reasoningcorrectanswer").textContent = "Correct answer: " + reasoningAnswerText(question, kind === "language" ? question.answerIndex : question.correctMask);
+    document.getElementById("reasoningcorrectanswer").textContent = "Correct answer: " + reasoningAnswerText(question, reasoningBank.answer(question));
     document.getElementById("reasoningexplanation").textContent = question.explanation;
     document.getElementById("reasoninggroupcorrections").textContent = kind === "groups" ? "Missed groups: " + (reasoningBank.selectedNames(response.missed, question.context).join(", ") || "None") + ". Extra selections: " + (reasoningBank.selectedNames(response.extra, question.context).join(", ") || "None") + "." : "";
     if(kind === "groups") reasoningVenn(question, session.selected);
