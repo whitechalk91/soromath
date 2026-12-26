@@ -302,3 +302,208 @@ test("storage failure leaves the current question usable and reports unsaved pro
   assert.equal(elements.reasoningaccuracy.textContent, "100%");
   assert.equal(elements.reasoningstoragewarning.style.display, "");
 });
+
+function evaluateCountingFormula(label, cells){
+  const [aOnly, bOnly, both, neither] = cells;
+  const values = { T: aOnly + bOnly + both + neither, A: aOnly + both, B: bOnly + both, I: both };
+  if(label === "0") return 0;
+  const source = label.replaceAll(" ", "").replaceAll("−", "-");
+  const terms = source.match(/[+-]?\d*[TABI]/g);
+  assert.equal(terms?.join(""), source, "every displayed formula must parse completely");
+  return terms.reduce((sum, term) => {
+    const [, sign, coefficient, variable] = /^([+-]?)(\d*)([TABI])$/.exec(term);
+    return sum + (sign === "-" ? -1 : 1) * Number(coefficient || 1) * values[variable];
+  }, 0);
+}
+function countRegions(cells, mask){ return cells.reduce((sum, value, i) => sum + (mask & (1 << i) ? value : 0), 0); }
+
+test("every formula question has five distinct formulas and exactly one counts the requested regions", () => {
+  const { bank } = core();
+  const basis = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]];
+  for(const id of bank.templateIds("formula")){
+    const q = bank.question(id, null, seeded(41));
+    const expected = groupMasks[q.concept];
+    assert.equal(q.correctMask, expected, id);
+    assert.equal(q.choices.length, 5);
+    const signatures = Array.from(q.choices, choice => basis.map(cells => evaluateCountingFormula(choice.label, cells)).join(","));
+    assert.equal(new Set(signatures).size, 5, id);
+    const wanted = basis.map(cells => countRegions(cells, expected)).join(",");
+    assert.equal(signatures.filter(value => value === wanted).length, 1, id);
+    assert.equal(signatures[q.answerIndex], wanted, id);
+    for(let index = 0; index < 5; index++) assert.equal(bank.grade(q, index).correct, index === q.answerIndex);
+    assert.equal(bank.grade(q, 5), null);
+  }
+});
+
+test("every numerical template produces consistent totals and an independently verified answer", () => {
+  const { bank } = core();
+  for(const id of bank.templateIds("numerical")) for(let seed = 1; seed <= 8; seed++){
+    const q = bank.question(id, null, seeded(seed * 7189));
+    const { total: t, a, b, both: i } = q.numbers;
+    const cells = [a - i, b - i, i, t - a - b + i];
+    assert.ok(cells.every(value => Number.isInteger(value) && value >= 0), q.id);
+    assert.ok(i <= Math.min(a, b)); assert.ok(a + b - i <= t);
+    const expected = countRegions(cells, groupMasks[q.concept]);
+    assert.equal(q.answerValue, expected, q.id);
+    assert.equal(evaluateCountingFormula(q.formula, cells), expected, q.id);
+    assert.equal(bank.grade(q, String(expected)).correct, true);
+    assert.equal(bank.grade(q, String(expected + 1)).correct, false);
+    assert.match(q.explanation, new RegExp("= " + expected + " employees\\.$"));
+    const restored = bank.question(q.id);
+    assert.deepEqual(JSON.parse(JSON.stringify(restored.numbers)), JSON.parse(JSON.stringify(q.numbers)));
+    assert.equal(restored.answerValue, expected);
+  }
+});
+
+test("the provided 250-employee example and zero-region boundaries have the expected numerical answers", () => {
+  const { bank } = core();
+  const q = bank.question("numerical:0:missing-at-least-one:0:80:60:60:50");
+  assert.deepEqual(JSON.parse(JSON.stringify(q.numbers)), { total: 250, a: 140, b: 120, both: 60 });
+  assert.equal(q.answerValue, 190); assert.equal(q.formula, "T − I");
+  assert.match(q.explanation, /250 − 60 = 190/);
+  const exactlyOne = bank.question("formula:0:exactly-one:0");
+  assert.equal(exactlyOne.choices[exactlyOne.answerIndex].label, "A + B − 2I");
+  for(const cells of [[0, 0, 10, 0], [0, 0, 0, 10], [12, 0, 0, 0], [0, 8, 0, 0]]){
+    for(const concept of ["not-both", "neither", "exactly-one", "both", "not-lack-both"]){
+      const question = bank.question("numerical:0:" + concept + ":0:" + cells.join(":"));
+      assert.equal(question.answerValue, countRegions(cells, groupMasks[concept]));
+    }
+  }
+  const zero = bank.question("numerical:0:exactly-one:0:0:0:10:0");
+  for(const value of [0, "0", "000", " 0 "]) assert.equal(bank.grade(zero, value).correct, true);
+  for(const value of ["", " ", "1x", "1e2", "0.5", "-1", -1, NaN, Infinity, null, false, "9007199254740992"]){
+    assert.equal(bank.grade(zero, value), null, String(value));
+  }
+});
+
+test("formula and numerical decks cover the language categories with varied questions and answer positions", () => {
+  const { bank } = core();
+  const positions = new Set(); const numericalTables = new Set();
+  for(const kind of ["formula", "numerical"]) for(let seed = 1; seed <= 15; seed++){
+    const deck = bank.deck(kind, 20, seeded(seed));
+    assert.equal(deck.length, 20); assert.equal(new Set(deck.map(q => q.id)).size, 20);
+    for(const category of ["Minimum", "Maximum", "Exact", "Strict comparisons", "Negation", "Double negation", "Group language"]){
+      assert.ok(deck.some(q => q.category === category), kind + ": " + category);
+    }
+    if(kind === "formula") deck.forEach(q => positions.add(q.answerIndex));
+    else deck.forEach(q => numericalTables.add(JSON.stringify(q.numbers)));
+  }
+  assert.equal(positions.size, 5); assert.ok(numericalTables.size > 200);
+});
+
+test("formula choices and numeric inputs survive pending, graded, and completed session saves", () => {
+  const { bank, sessions } = core();
+  for(const kind of ["formula", "numerical"]){
+    let session = sessions.create(kind, seeded());
+    session.selected = kind === "formula" ? 4 : "000"; session.elapsedMs = 350;
+    let copy = sessions.restore(JSON.parse(JSON.stringify(sessions.pack(session))), kind);
+    assert.equal(copy.selected, session.selected); assert.equal(copy.elapsedMs, 350);
+    assert.deepEqual(JSON.parse(JSON.stringify(sessions.pack(copy))), JSON.parse(JSON.stringify(sessions.pack(session))));
+    for(let i = 0; i < 20; i++){
+      const q = copy.questions[i];
+      assert.ok(sessions.submit(copy, kind === "formula" ? bank.answer(q) : String(bank.answer(q)), 1000));
+      copy = sessions.restore(JSON.parse(JSON.stringify(sessions.pack(copy))), kind);
+      assert.equal(sessions.revealed(copy), true);
+      sessions.next(copy);
+    }
+    copy = sessions.restore(JSON.parse(JSON.stringify(sessions.pack(copy))), kind);
+    assert.equal(sessions.finished(copy), true); assert.equal(sessions.metrics(copy).correct, 20);
+  }
+});
+
+test("damaged numerical totals and formula choices are rejected when restoring a session", () => {
+  const { bank, sessions } = core();
+  for(const id of ["numerical:0:both:0:0:0:0:0", "numerical:0:both:0:-1:2:3:4", "numerical:0:both:0:10001:0:0:0", "numerical:0:both:0:1e2:0:0:0"]){
+    assert.equal(bank.question(id), null);
+  }
+  const numeric = JSON.parse(JSON.stringify(sessions.pack(sessions.create("numerical", seeded()))));
+  numeric.questions[0].id = "numerical:0:both:0";
+  assert.equal(sessions.restore(numeric, "numerical"), null, "saved totals cannot be randomly regenerated");
+  const formula = JSON.parse(JSON.stringify(sessions.pack(sessions.create("formula", seeded()))));
+  formula.questions[0].choices = ["regions-1", "regions-1", "regions-2", "regions-3", "regions-4"];
+  assert.equal(sessions.restore(formula, "formula"), null);
+  const pending = JSON.parse(JSON.stringify(sessions.pack(sessions.create("numerical", seeded()))));
+  pending.selected = "invalid"; assert.equal(sessions.restore(pending, "numerical"), null);
+});
+
+test("the new interfaces show five formula choices or a validated numeric answer and preserve the exact table on reload", () => {
+  const storage = new Map();
+  const first = ui(storage); const { context, elements, run, clock } = first;
+  context.reasoningOpen(); context.reasoningSelectModule("formula");
+  assert.equal(elements.reasoningchoices.children.length, 5);
+  assert.ok(elements.reasoningchoices.children.every(label => label.children[0].type === "radio"));
+  context.reasoningChoose(run("reasoningBank.answer(reasoningCurrent().session.questions[0])"));
+  clock.now = 1300; context.reasoningCheck();
+  assert.equal(elements.reasoningaccuracy.textContent, "100%");
+  context.reasoningSelectModule("numerical");
+  assert.equal(elements.reasoningdata.children.length, 1);
+  assert.equal(elements.reasoningnumericwrap.style.display, "");
+  assert.equal(elements.reasoningchoices.style.display, "none");
+  assert.equal(elements.reasoningcheck.disabled, true);
+  for(const invalid of [" ", "2.5", "-5", "2abc"]){ context.reasoningChoose(invalid); assert.equal(elements.reasoningcheck.disabled, true); }
+  const number = run("reasoningCurrent().session.questions[0].answerValue");
+  const table = run("JSON.stringify(reasoningCurrent().session.questions[0].numbers)");
+  context.reasoningChoose(String(number));
+  const second = ui(storage); second.context.reasoningOpen();
+  assert.equal(second.elements.reasoningnumericanswer.value, String(number));
+  assert.equal(second.run("JSON.stringify(reasoningCurrent().session.questions[0].numbers)"), table);
+  second.clock.now = 2400; second.context.reasoningCheck();
+  assert.equal(second.elements.reasoningaccuracy.textContent, "100%");
+  assert.equal(second.elements.reasoningnumericanswer.disabled, true);
+  assert.match(second.elements.reasoningcorrectanswer.textContent, new RegExp(number + " employees"));
+  second.context.reasoningSelectModule("formula");
+  assert.equal(second.run("reasoningCurrent().totals.attempts"), 1);
+  assert.equal(second.elements.reasoningfeedback.style.display, "");
+});
+
+test("existing two-module saves migrate without losing progress or arithmetic history", () => {
+  const storage = new Map([["completedtests", "old arithmetic"]]);
+  const first = ui(storage); first.context.reasoningOpen();
+  first.context.reasoningChoose(first.run("reasoningCurrent().session.questions[0].answerIndex"));
+  first.clock.now = 500; first.context.reasoningCheck();
+  const legacy = JSON.parse(storage.get("soromath.reasoning.v1"));
+  delete legacy.modules.formula; delete legacy.modules.numerical;
+  storage.set("soromath.reasoning.v1", JSON.stringify(legacy));
+  const second = ui(storage); second.context.reasoningOpen();
+  assert.equal(second.run("reasoningCurrent().totals.attempts"), 1);
+  assert.equal(second.elements.reasoningaccuracy.textContent, "100%");
+  for(const kind of ["formula", "numerical"]){
+    second.context.reasoningSelectModule(kind);
+    assert.equal(second.run("reasoningCurrent().totals.attempts"), 0);
+    assert.equal(second.elements.reasoningquestiontitle.textContent, "Question 1 of 20");
+  }
+  assert.equal(storage.get("completedtests"), "old arithmetic");
+});
+
+test("both new modules complete twenty answers and review the original formula or table after reload", () => {
+  for(const kind of ["formula", "numerical"]){
+    const storage = new Map(); const { context, elements, run, clock } = ui(storage);
+    context.reasoningOpen(); context.reasoningSelectModule(kind);
+    for(let i = 0; i < 20; i++){
+      const answer = run("reasoningBank.answer(reasoningCurrent().session.questions[reasoningCurrent().session.index])");
+      context.reasoningChoose(kind === "formula" ? i === 0 ? (answer + 1) % 5 : answer : String(i === 0 ? answer + 1 : answer));
+      clock.now += 1000; context.reasoningCheck(); context.reasoningNext();
+    }
+    assert.match(elements.reasoningresultsummary.textContent, /19 \/ 20 correct · 95%/);
+    assert.equal(elements.reasoningreviewitems.children.length, 1);
+    assert.equal(run("reasoningCurrent().totals.completed"), 1);
+    if(kind === "numerical") assert.equal(elements.reasoningreviewitems.children[0].children[0].children[0].tag, "table");
+    const restored = ui(storage); restored.context.reasoningOpen();
+    assert.match(restored.elements.reasoningresultsummary.textContent, /19 \/ 20/);
+    assert.equal(restored.run("reasoningCurrent().totals.completed"), 1);
+  }
+});
+
+test("an invalid numeric draft cannot discard earlier answers or regenerate the current table on reload", () => {
+  const storage = new Map(); const first = ui(storage);
+  first.context.reasoningOpen(); first.context.reasoningSelectModule("numerical");
+  first.context.reasoningChoose(String(first.run("reasoningBank.answer(reasoningCurrent().session.questions[0])")));
+  first.clock.now = 1000; first.context.reasoningCheck(); first.context.reasoningNext();
+  const id = first.run("reasoningCurrent().session.questions[1].id");
+  first.context.reasoningChoose("invalid paste");
+  const restored = ui(storage); restored.context.reasoningOpen();
+  assert.equal(restored.run("reasoningCurrent().session.questions[1].id"), id);
+  assert.equal(restored.elements.reasoningquestiontitle.textContent, "Question 2 of 20");
+  assert.equal(restored.run("reasoningCurrent().totals.correct"), 1);
+  assert.equal(restored.elements.reasoningnumericanswer.value, "");
+});
