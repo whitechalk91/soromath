@@ -1,4 +1,5 @@
 const reasoningBank = (() => {
+  const kinds = ["language", "groups", "formula", "numerical"];
   const contexts = [
     { a: "Plumbing", b: "Gas" }, { a: "First aid", b: "Fire safety" },
     { a: "Electrical", b: "Welding" }, { a: "Forklift", b: "Crane" },
@@ -112,14 +113,83 @@ const reasoningBank = (() => {
     return result;
   }
 
+  // Each expression counts a union of disjoint Venn regions. A and B include I.
+  const formulas = Array.from({ length: 16 }, (_, regionMask) => {
+    const [a, b, both, neither] = [0, 1, 2, 3].map(i => Number(Boolean(regionMask & (1 << i))));
+    const coefficients = [neither, a - neither, b - neither, both - a - b + neither];
+    return { id: "regions-" + regionMask, mask: regionMask, coefficients, label: expression(coefficients) };
+  });
+  function expression(coefficients, values=null){
+    const variables = ["T", "A", "B", "I"];
+    const terms = [];
+    coefficients.forEach((coefficient, index) => {
+      if(!coefficient) return;
+      const magnitude = Math.abs(coefficient);
+      const term = values ? (magnitude === 1 ? String(values[index]) : magnitude + " × " + values[index])
+        : (magnitude === 1 ? "" : magnitude) + variables[index];
+      terms.push((terms.length ? coefficient < 0 ? " − " : " + " : coefficient < 0 ? "−" : "") + term);
+    });
+    return terms.join("") || "0";
+  }
+  function formulaNote(regionMask){
+    if(regionMask === 3) return "A + B counts Both twice. Subtract 2I to exclude Both entirely.";
+    if(regionMask === 7) return "A + B counts Both twice. Subtract I once to count each qualifying employee once.";
+    if(regionMask === 8) return "Subtract the union A + B − I from the total to find Neither.";
+    if(regionMask === 11) return "Exclude only Both from the total. Employees with neither qualification are included.";
+    if(regionMask === 4) return "Only employees in the overlap qualify.";
+    return "Add the qualifying disjoint regions. Remember that A and B each include the overlap I.";
+  }
+  for(const template of [...templates.values()].filter(t => t.kind === "groups")){
+    for(const kind of ["formula", "numerical"]){
+      const id = template.id.replace(/^groups:/, kind + ":");
+      const formula = formulas.find(choice => choice.mask === template.correctMask);
+      templates.set(id, {
+        ...template, id, kind, scope: "formula", correctChoice: formula.id,
+        prompt: template.prompt.replace(/^Select employees who /, "How many employees ").replace(/\.$/, "?"),
+        definition: "T = total employees; A = employees with " + template.context.a + "; B = employees with " + template.context.b + "; I = employees with both. A and B each include I.",
+        explanation: (template.scope === "count" ? template.definition + " " : "") + template.explanation + " " + formulaNote(template.correctMask)
+      });
+    }
+  }
+
+  function numericalQuestion(id, random){
+    let template = templates.get(id);
+    let cells;
+    if(template?.kind === "numerical"){
+      cells = Array.from({ length: 4 }, () => Math.floor(random() * 91));
+      if(cells.every(value => value === 0)) cells[0] = 1;
+      id += ":" + cells.join(":");
+    }
+    else{
+      const parts = id.split(":");
+      if(parts.length !== 8 || !parts.slice(4).every(value => /^(0|[1-9]\d{0,4})$/.test(value))) return null;
+      template = templates.get(parts.slice(0, 4).join(":"));
+      cells = parts.slice(4).map(Number);
+    }
+    if(!template || template.kind !== "numerical" || cells.some(value => value > 10000) || !cells.some(value => value > 0)) return null;
+    const [aOnly, bOnly, both, neither] = cells;
+    const numbers = { total: aOnly + bOnly + both + neither, a: aOnly + both, b: bOnly + both, both };
+    const values = [numbers.total, numbers.a, numbers.b, numbers.both];
+    const formula = formulas.find(choice => choice.mask === template.correctMask);
+    const answerValue = cells.reduce((sum, value, index) => sum + (template.correctMask & (1 << index) ? value : 0), 0);
+    return {
+      ...template, id, context: { ...template.context }, choices: [], numbers, answerValue,
+      formula: formula.label,
+      explanation: template.explanation + " " + formula.label + " = " + expression(formula.coefficients, values) + " = " + answerValue + " employees."
+    };
+  }
+
   function question(id, choiceIds=null, random=Math.random){
+    if(typeof id !== "string") return null;
+    if(id.startsWith("numerical:")) return numericalQuestion(id, random);
     const template = templates.get(id);
     if(!template) return null;
     const result = { ...template, context: { ...template.context }, choices: [] };
     if(template.kind === "groups") return result;
-    const pool = template.scope === "count" ? countChoices : logicChoices;
+    const pool = template.kind === "formula" ? formulas : template.scope === "count" ? countChoices : logicChoices;
+    const choiceCount = template.kind === "formula" ? 5 : 4;
     if(choiceIds){
-      if(!Array.isArray(choiceIds) || choiceIds.length !== 4) return null;
+      if(!Array.isArray(choiceIds) || choiceIds.length !== choiceCount) return null;
       result.choices = choiceIds.map(key => pool.find(choice => choice.id === key));
       if(result.choices.some(choice => !choice)) return null;
     }
@@ -131,11 +201,11 @@ const reasoningBank = (() => {
         if(usedMasks.has(choice.mask)) continue;
         usedMasks.add(choice.mask);
         others.push(choice);
-        if(others.length === 3) break;
+        if(others.length === choiceCount - 1) break;
       }
       result.choices = shuffle([correct, ...others], random);
     }
-    if(new Set(result.choices.map(choice => choice.mask)).size !== 4) return null;
+    if(new Set(result.choices.map(choice => choice.mask)).size !== choiceCount) return null;
     result.answerIndex = result.choices.findIndex(choice => choice.mask === result.correctMask);
     if(result.answerIndex < 0) return null;
     result.choices = result.choices.map(choice => ({ ...choice }));
@@ -143,7 +213,7 @@ const reasoningBank = (() => {
   }
 
   function deck(kind, count=20, random=Math.random){
-    if(!["language", "groups"].includes(kind)) throw Error("Unknown reasoning module");
+    if(!kinds.includes(kind)) throw Error("Unknown reasoning module");
     const pool = shuffle([...templates.values()].filter(t => t.kind === kind), random);
     const selected = [];
     for(const category of new Set(pool.map(t => t.category))) selected.push(pool.find(t => t.category === category));
@@ -156,13 +226,27 @@ const reasoningBank = (() => {
 
   function groupNames(context){ return [context.a + " only", context.b + " only", "Both", "Neither"]; }
   function selectedNames(value, context){ return groupNames(context).filter((_, i) => value & (1 << i)); }
+  function numericValue(value){
+    if(typeof value === "string"){
+      if(!/^\d+$/.test(value.trim())) return null;
+      value = Number(value.trim());
+    }
+    return Number.isSafeInteger(value) && value >= 0 ? value : null;
+  }
+  function defaultSelection(kind){ return kind === "groups" ? 0 : kind === "numerical" ? "" : null; }
+  function validSelection(question, selected){
+    if(question.kind === "numerical") return numericValue(selected) !== null;
+    const limit = question.kind === "groups" ? 16 : question.choices.length;
+    return Number.isInteger(selected) && selected >= 0 && selected < limit;
+  }
+  function answer(question){ return question.kind === "numerical" ? question.answerValue : question.kind === "groups" ? question.correctMask : question.answerIndex; }
   function grade(question, selected){
-    if(question.kind === "language"){
-      if(!Number.isInteger(selected) || selected < 0 || selected >= 4) return null;
+    if(!validSelection(question, selected)) return null;
+    if(question.kind === "numerical") return { correct: numericValue(selected) === question.answerValue, missed: 0, extra: 0 };
+    if(question.kind !== "groups"){
       return { correct: selected === question.answerIndex, missed: 0, extra: 0 };
     }
-    if(!Number.isInteger(selected) || selected < 0 || selected > 15) return null;
     return { correct: selected === question.correctMask, missed: question.correctMask & ~selected, extra: selected & ~question.correctMask };
   }
-  return { deck, question, grade, groupNames, selectedNames, templateIds: kind => [...templates.values()].filter(t => t.kind === kind).map(t => t.id) };
+  return { kinds, deck, question, grade, answer, validSelection, defaultSelection, groupNames, selectedNames, templateIds: kind => [...templates.values()].filter(t => t.kind === kind).map(t => t.id) };
 })();
