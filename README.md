@@ -75,7 +75,7 @@ Warm-ups and voice practice are excluded; hidden-tab time is paused. Recent
 progress is saved in this browser. Old session history has no per-question
 timing, so individual calculation tracking begins with new answers.
 
-## GMAT reasoning: modules 1 and 2
+## GMAT reasoning: modules 1–4
 
 Open **GMAT / GMAT reasoning** in the navigation bar. Each module has a separate
 20-question session, accuracy, average answer time, streak, and saved progress.
@@ -91,6 +91,21 @@ qualification only, the second only, both, or neither. Check the answer to see
 an explanation and a Venn diagram. Text and symbols distinguish correctly
 selected, missed, extra, and unneeded regions; feedback lists missed and extra
 groups explicitly. “Not both” includes Neither; “neither” means outside both.
+
+**Module 3 — Formula selection:** choose one of five formulas for the requested
+group, without doing arithmetic. `T` is the total, `A` and `B` are qualification
+totals, and `I` is Both; `A` and `B` each include `I`. Questions distinguish
+`A + B − I` (at least one), `A + B − 2I` (exactly one), `T − I` (not both), and
+`T − A − B + I` (neither), including negated and missing-qualification wording.
+
+**Module 4 — Numerical application:** use a randomized table of employee totals
+and enter a whole-number answer. Totals are built from four nonnegative,
+disjoint Venn regions so the overlap and total are always consistent. Feedback
+shows the correct formula, numerical substitution, and result. The table and
+entered answer are preserved on reload and included in incorrect-answer review.
+
+All four modules keep separate progress and statistics. Existing Module 1 and 2
+saves remain available when this update is installed.
 
 Use **Next question** after reviewing feedback. After 20 answers, see the session
 result and review incorrect answers. You can switch modules or reload without
