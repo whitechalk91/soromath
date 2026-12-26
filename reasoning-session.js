@@ -4,7 +4,7 @@ const reasoningSessions = (() => {
     return {
       id: Date.now().toString(36) + "-" + (++sequence) + "-" + Math.floor(random() * 1e9).toString(36), kind,
       questions: reasoningBank.deck(kind, 20, random), index: 0,
-      responses: [], selected: kind === "groups" ? 0 : null, elapsedMs: 0
+      responses: [], selected: reasoningBank.defaultSelection(kind), elapsedMs: 0
     };
   }
   function revealed(session){ return session.index < 20 && session.responses.length > session.index; }
@@ -23,7 +23,7 @@ const reasoningSessions = (() => {
   function next(session){
     if(!revealed(session)) return false;
     session.index++;
-    session.selected = session.kind === "groups" ? 0 : null;
+    session.selected = reasoningBank.defaultSelection(session.kind);
     session.elapsedMs = 0;
     return true;
   }
@@ -41,20 +41,23 @@ const reasoningSessions = (() => {
   function pack(session){
     if(!session) return null;
     return {
-      id: session.id, kind: session.kind, index: session.index, selected: session.selected, elapsedMs: session.elapsedMs,
+      id: session.id, kind: session.kind, index: session.index,
+      selected: session.kind === "numerical" && !reasoningBank.validSelection(session.questions[Math.min(session.index, 19)], session.selected) ? "" : session.selected,
+      elapsedMs: session.elapsedMs,
       questions: session.questions.map(question => ({ id: question.id, choices: question.choices.map(choice => choice.id) })),
       responses: session.responses.map(({ selected, ms }) => ({ selected, ms }))
     };
   }
   function restore(saved, kind){
+    if(!reasoningBank.kinds.includes(kind)) return null;
     if(!saved || saved.kind !== kind || typeof saved.id !== "string" || saved.id.length > 80) return null;
     if(!Array.isArray(saved.questions) || saved.questions.length !== 20 || !Array.isArray(saved.responses) || saved.responses.length > 20) return null;
-    if(saved.questions.some(item => !item || typeof item.id !== "string") || saved.responses.some(item => !item || typeof item !== "object")) return null;
+    if(saved.questions.some(item => !item || typeof item.id !== "string" || !Array.isArray(item.choices)) || saved.responses.some(item => !item || typeof item !== "object")) return null;
     if(!Number.isInteger(saved.index) || saved.index < 0 || saved.index > 20) return null;
     if(saved.responses.length !== saved.index && !(saved.index < 20 && saved.responses.length === saved.index + 1)) return null;
-    const questions = saved.questions.map(item => reasoningBank.question(item.id, kind === "language" ? item.choices : null));
-    if(questions.some(question => !question || question.kind !== kind) || new Set(questions.map(question => question.id)).size !== 20) return null;
-    const session = { id: saved.id, kind, questions, index: 0, responses: [], selected: kind === "groups" ? 0 : null, elapsedMs: 0 };
+    const questions = saved.questions.map(item => reasoningBank.question(item.id, kind === "language" || kind === "formula" ? item.choices : null));
+    if(questions.some((question, index) => !question || question.kind !== kind || question.id !== saved.questions[index].id) || new Set(questions.map(question => question.id)).size !== 20) return null;
+    const session = { id: saved.id, kind, questions, index: 0, responses: [], selected: reasoningBank.defaultSelection(kind), elapsedMs: 0 };
     for(const response of saved.responses){
       if(!submit(session, response.selected, response.ms)) return null;
       if(session.responses.length <= saved.index) next(session);
@@ -63,8 +66,7 @@ const reasoningSessions = (() => {
     if(revealed(session)) session.selected = session.responses[session.index].selected;
     else if(!finished(session)){
       const selection = saved.selected;
-      if(kind === "language" && selection !== null && (!Number.isInteger(selection) || selection < 0 || selection > 3)) return null;
-      if(kind === "groups" && (!Number.isInteger(selection) || selection < 0 || selection > 15)) return null;
+      if(selection !== reasoningBank.defaultSelection(kind) && !reasoningBank.validSelection(questions[session.index], selection)) return null;
       session.selected = selection;
       session.elapsedMs = Number.isFinite(saved.elapsedMs) && saved.elapsedMs >= 0 ? saved.elapsedMs : 0;
     }
