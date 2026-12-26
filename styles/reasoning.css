@@ -20,7 +20,7 @@
   gap: 12px;
 }
 .reasoning-modules{ margin: 24px 0; }
-.reasoning-module{ flex: 1 1 250px; font-size: 17px; opacity: 0.65; border-radius: 6px; }
+.reasoning-module{ flex: 1 1 calc(50% - 12px); font-size: 17px; opacity: 0.65; border-radius: 6px; }
 .reasoning-module[aria-pressed="true"]{ opacity: 1; border: 2px solid var(--text_select_color); }
 .reasoning-metrics{ border-block: 1px solid var(--window_border); margin: 18px 0 24px; padding: 12px 0; }
 .reasoning-metrics p{ flex: 1 1 150px; margin: 0; }
@@ -81,10 +81,19 @@
 .reasoning-guide dl{ display: grid; grid-template-columns: minmax(100px, 1fr) 2fr; gap: 10px 16px; }
 .reasoning-guide dt{ font-weight: bold; }
 .reasoning-guide dd{ margin: 0; }
+.reasoning-data-table{ width: 100%; border-collapse: collapse; margin: 20px 0; text-align: left; }
+.reasoning-data-table caption{ text-align: left; font-weight: bold; padding-bottom: 8px; }
+.reasoning-data-table th, .reasoning-data-table td{ padding: 10px 12px; border-bottom: 1px solid var(--window_border); overflow-wrap: anywhere; }
+.reasoning-data-table tbody th{ font-weight: normal; }
+.reasoning-data-table td:last-child, .reasoning-data-table thead th:last-child{ text-align: right; }
+.reasoning-numeric label{ display: block; font-weight: bold; margin-bottom: 10px; }
+.reasoning-numeric input{ box-sizing: border-box; width: min(100%, 240px); min-height: 48px; padding: 10px 12px; font-size: 22px; border-radius: 6px; }
+.reasoning-numeric p{ font-size: 14px; }
 @media (max-width: 600px){
   .reasoning-panel{ width: calc(100% - 20px); }
   .reasoning-choices{ grid-template-columns: 1fr; }
   .reasoning-metrics{ gap: 8px; }
   .reasoning-metrics p{ flex-basis: 100%; }
   .reasoning-modules{ gap: 10px; }
+  .reasoning-module{ flex-basis: 100%; }
 }
