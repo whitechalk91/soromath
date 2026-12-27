@@ -223,6 +223,7 @@
         <p id="reasoningexplanation"></p>
         <p id="reasoninggroupcorrections"></p>
       </div>
+      <div id="reasoningtruth"></div>
       <div id="reasoningvennwrap" class="reasoning-venn-wrap" style="display:none">
         <h3>Which regions qualify?</h3>
         <div id="reasoningvenn"></div>
@@ -243,6 +244,21 @@
       <button class="zulubutton reasoning-action" onclick="reasoningNewSession()">Start a new 20-question session</button>
       <details class="reasoning-guide">
         <summary>Quick language, formula, and symbol guide</summary>
+        <h3>De Morgan’s laws</h3>
+        <p>To move NOT inside parentheses, negate each part and swap AND with OR.</p>
+        <dl>
+          <dt>Not both</dt><dd>¬(A ∧ B) ≡ ¬A ∨ ¬B<br>At least one qualification is missing.</dd>
+          <dt>Neither</dt><dd>¬(A ∨ B) ≡ ¬A ∧ ¬B<br>Both qualifications are missing.</dd>
+        </dl>
+        <p>“It is false that they lack both” means ¬(¬A ∧ ¬B) ≡ A ∨ B. They hold at least one, possibly both. The symbol ≡ means the two expressions always agree.</p>
+        <h3>Negating inequalities</h3>
+        <p>Reverse the direction and switch whether the endpoint is included. For example, “not at least one” means x &lt; 1. With whole counts, only 0 works.</p>
+        <dl>
+          <dt>At least ↔ less than</dt><dd>¬(x ≥ n) ≡ x &lt; n<br>¬(x &lt; n) ≡ x ≥ n</dd>
+          <dt>At most ↔ more than</dt><dd>¬(x ≤ n) ≡ x &gt; n<br>¬(x &gt; n) ≡ x ≤ n</dd>
+          <dt>Equal ↔ unequal</dt><dd>¬(x = n) ≡ x ≠ n<br>¬(x ≠ n) ≡ x = n</dd>
+        </dl>
+        <h3>Language and counting formulas</h3>
         <dl>
           <dt>At least n</dt><dd>x ≥ n · includes n</dd>
           <dt>At most n</dt><dd>x ≤ n · includes n</dd>
