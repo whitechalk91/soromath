@@ -6,6 +6,39 @@ const vm = require("node:vm");
 const root = path.join(__dirname, "..");
 const read = file => fs.readFileSync(path.join(root, file), "utf8");
 
+test("Module 1 compares all choices only after checking and restores feedback", () => {
+  const storage = new Map();
+  const {context, elements, clock} = ui(storage);
+  context.reasoningOpen();
+  context.reasoningChoose(0);
+  assert.equal(elements.reasoningtruth.children.length, 0);
+  clock.now = 1000;
+  context.reasoningCheck();
+  const restored = ui(storage);
+  restored.context.reasoningOpen();
+  for(const target of [elements, restored.elements]){
+    const panel = target.reasoningtruth.children[0];
+    assert.ok(panel.open);
+    assert.equal(panel.children[2].children.length, 4);
+  }
+  context.reasoningNext();
+  assert.equal(elements.reasoningtruth.children.length, 0);
+});
+
+test("truth tables distinguish only if, unless and missing counts", () => {
+  const {context, run} = ui();
+  for(const [concept, truth] of [["only-if","FTTT"],["unless","TTTF"],["missing-at-most-one","TTF"]]){
+    const q = run('reasoningBank.question("language:0:' + concept + ':0")');
+    const tables = context.reasoningTruthTables(q,0,false).children[2].children;
+    for(const [index, table] of tables.entries()){
+      const rows = table.children[2].children;
+      assert.equal(rows.map(row => row.children.at(-2).textContent[0]).join(""), truth);
+      assert.equal(rows.some(row => row.classList.contains("differs")), index !== q.answerIndex);
+      if(q.scope === "count") assert.equal(table.children[1].children[0].children[0].textContent,"x (missing)");
+    }
+  }
+});
+
 function seeded(seed=1234567){
   return () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
 }
