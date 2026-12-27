@@ -32,6 +32,7 @@
   <link rel="stylesheet" href="styles/mathproperties.css?v=20261214">
   <link rel="stylesheet" href="styles/focustraining.css?v=focus-calculations-1">
   <link rel="stylesheet" href="styles/memory.css">
+  <link rel="stylesheet" href="styles/verbal.css?v=verbal-academy-1">
   <link rel="stylesheet" href="styles/reasoning.css?v=reasoning-modules-34">
   <link rel="stylesheet" href="styles/options.css">
   <link rel="stylesheet" href="styles/toppart.css">
@@ -124,8 +125,11 @@
   <script src="flashprofile/profilemodemenu.js"></script>
 
 
-  <script src="script.js?v=memory-1"></script>
+  <script src="script.js?v=verbal-academy-1"></script>
   <script defer src="memory.js"></script>
+  <script defer src="verbal-bank.js?v=verbal-academy-1"></script>
+  <script defer src="verbal-core.js?v=verbal-academy-1"></script>
+  <script defer src="verbal.js?v=verbal-academy-1"></script>
 
 </head>
 
@@ -150,6 +154,7 @@
       <span class="propertytablabel" aria-hidden="true">GMAT</span>
     </button>
     <button id="memorybutton" class="zulubutton tabbutton" onclick="switchtab('memory')"><span class="propertytablabel">Memory</span></button>
+    <button id="verbalacademybutton" class="zulubutton tabbutton" title="Verbal Reasoning Academy" aria-label="Verbal Reasoning Academy" onclick="verbalOpen()"><span class="propertytablabel" aria-hidden="true">Verbal</span></button>
     <button id="mathpropertiesbutton" class="zulubutton tabbutton" title="Math properties" aria-label="Math properties" onclick="switchtab('mathproperties')">
       <span class="propertytablabel" aria-hidden="true">a+b</span>
     </button>
@@ -178,6 +183,68 @@
   </div>
 
   <section id="memory" style="display:none" aria-label="Working memory"></section>
+  <section id="verbalacademy" class="verbal-panel" style="display:none" aria-labelledby="verbaltitle">
+    <p class="verbal-kicker">Level 1 · Language Precision</p>
+    <h1 id="verbaltitle">Verbal Reasoning Academy</h1>
+    <p>Build accurate reading and reasoning one skill at a time. Begin with short sentences, then combine quantities, conditions, and negations.</p>
+    <p id="verbaloverall" class="verbal-note"></p>
+    <div id="verbalmodules" class="verbal-modules" role="group" aria-label="Choose a verbal reasoning module"></div>
+    <h2 id="verbalmoduletitle" tabindex="-1">Module 1 · Reading Accuracy</h2>
+    <p id="verbalobjective"></p>
+    <details id="verballesson" class="verbal-lesson" open>
+      <summary>Learn the skill and see a worked example</summary>
+      <div id="verballessonbody"></div>
+    </details>
+    <div class="verbal-start">
+      <label for="verbalstage">Practice stage</label>
+      <select id="verbalstage" onchange="verbalSetStage(this.value)">
+        <option value="1">1 · Short and direct</option>
+        <option value="2">2 · Careful distinctions</option>
+        <option value="3">3 · Longer and combined</option>
+      </select>
+      <button id="verbalstart" class="verbal-action" type="button" onclick="verbalStart()">Start stage 1 session</button>
+    </div>
+    <p id="verbalstagesummary" class="verbal-note"></p>
+    <p class="verbal-note">Each session has 20 questions. Score at least 17/20 (85%) at each stage to master a module. This is a practice checkpoint; there is no time limit or speed requirement. You can choose any stage.</p>
+    <p id="verbalsessionnotice" class="verbal-note"></p>
+    <div class="verbal-metrics" aria-label="Current academy session statistics">
+      <p>Accuracy <strong id="verbalaccuracy">—</strong></p>
+      <p>Average time <strong id="verbalaverage">—</strong></p>
+      <p>Streak <strong id="verbalstreak">0</strong></p>
+    </div>
+    <div id="verbalexercise" style="display:none">
+      <div class="verbal-question-heading">
+        <h3 id="verbalquestiontitle" tabindex="-1">Question 1 of 20</h3>
+        <span id="verbalcategory" class="verbal-category"></span>
+      </div>
+      <p id="verbalprompt" class="verbal-prompt"></p>
+      <p id="verbaldefinition" class="verbal-definition"></p>
+      <div id="verbalpassages"></div>
+      <form id="verbalform" onsubmit="return verbalCheck(event)">
+        <fieldset class="verbal-fieldset">
+          <legend id="verbalchoicelegend">Choose one answer</legend>
+          <div id="verbalchoices" class="verbal-choices"></div>
+        </fieldset>
+        <button id="verbalcheck" type="submit" class="verbal-action" disabled>Check answer</button>
+      </form>
+      <div id="verbalfeedback" class="verbal-feedback" role="status" style="display:none">
+        <h3 id="verbalfeedbacktitle" tabindex="-1"></h3>
+        <p id="verbalcorrectanswer"></p>
+        <p id="verbalexplanation"></p>
+        <p id="verbalgroupfeedback"></p>
+        <div id="verbalwordfeedback"></div>
+      </div>
+      <button id="verbalnext" type="button" class="verbal-action" style="display:none" onclick="verbalNext()">Next question</button>
+    </div>
+    <div id="verbalresults" class="verbal-results" style="display:none">
+      <h3 id="verbalresulttitle" tabindex="-1">Session complete</h3>
+      <p id="verbalresultsummary"></p>
+      <details id="verbalreview"><summary>Review incorrect answers</summary><ol id="verbalreviewitems"></ol></details>
+    </div>
+    <p id="verballifetime" class="verbal-note"></p>
+    <p class="verbal-note">Academy progress is saved separately in this browser. Time pauses when you leave this view or hide the page. Reading feedback does not count toward your next answer.</p>
+    <p id="verbalstoragewarning" class="verbal-note" role="status" style="display:none">Browser storage is unavailable or full. Practice still works, but progress may not survive closing this page.</p>
+  </section>
   <section id="reasoning" class="reasoning-panel" style="display:none" aria-labelledby="reasoningtitle">
     <h1 id="reasoningtitle">GMAT reasoning</h1>
     <p>Translate the language, identify the qualifying groups, select a formula, then apply it to employee totals.</p>
