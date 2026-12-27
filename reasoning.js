@@ -145,6 +145,49 @@ function reasoningAnswerText(question, selected){
   return String.fromCharCode(65 + selected) + ": " + question.choices[selected].label;
 }
 
+function reasoningTruthTables(question, selected, expanded){
+  const panel = document.createElement("details");
+  panel.classList.add("reasoning-truth");
+  panel.open = expanded;
+  function add(parent, tag, text){
+    const child = document.createElement(tag);
+    if(text !== undefined) child.textContent = text;
+    parent.appendChild(child);
+    return child;
+  }
+  add(panel, "summary", "Truth tables for all four choices");
+  const count = question.scope === "count";
+  const inputs = count ? [[0], [1], [2]] : [["Yes","No"], ["No","Yes"], ["Yes","Yes"], ["No","No"]];
+  const headers = count ? ["x (" + question.measure + ")"] : ["A", "B"];
+  const key = count ? "x counts " + question.measure + " qualifications." :
+    "A = " + question.context.a + ". B = " + question.context.b + ". Yes means held.";
+  add(panel, "p", key + " Compare the statement with each choice. Rows marked ≠ show where they disagree.");
+  const grid = add(panel, "div");
+  grid.classList.add("reasoning-truth-grid");
+  question.choices.forEach((choice, index) => {
+    const table = add(grid, "table");
+    const correct = index === question.answerIndex;
+    add(table, "caption", reasoningAnswerText(question, index) +
+      (index === selected ? " · Your answer" : "") + (correct ? " · Correct" : ""));
+    if(correct) table.classList.add("matches");
+    const heading = add(add(table, "thead"), "tr");
+    for(const title of [...headers, "Statement", "Choice"]){
+      add(heading, "th", title).setAttribute("scope", "col");
+    }
+    const body = add(table, "tbody");
+    inputs.forEach((values, i) => {
+      const row = add(body, "tr");
+      const expected = Boolean(question.correctMask & (1 << i));
+      const actual = Boolean(choice.mask & (1 << i));
+      for(const value of values) add(row, "td", String(value));
+      add(row, "td", expected ? "True" : "False");
+      add(row, "td", (expected !== actual ? "≠ " : "") + (actual ? "True" : "False"));
+      if(expected !== actual) row.classList.add("differs");
+    });
+  });
+  return panel;
+}
+
 function reasoningCountTable(target, question){
   target.innerHTML = "";
   if(!question.numbers) return;
@@ -259,6 +302,7 @@ function reasoningRender(){
       for(const text of [question.prompt, question.definition, "Your answer: " + reasoningAnswerText(question, response.selected), "Correct answer: " + reasoningAnswerText(question, reasoningBank.answer(question)), question.explanation]){
         const paragraph = document.createElement("p"); paragraph.textContent = text; item.appendChild(paragraph);
       }
+      if(kind === "language") item.appendChild(reasoningTruthTables(question, response.selected, false));
       review.appendChild(item);
     });
     document.getElementById("reasoningreview").style.display = review.children.length ? "" : "none";
@@ -266,6 +310,9 @@ function reasoningRender(){
   }
   const question = session.questions[session.index];
   const revealed = reasoningSessions.revealed(session);
+  const truth = document.getElementById("reasoningtruth");
+  truth.innerHTML = "";
+  if(revealed && kind === "language") truth.appendChild(reasoningTruthTables(question, session.selected, true));
   document.getElementById("reasoningquestiontitle").textContent = "Question " + (session.index + 1) + " of 20";
   document.getElementById("reasoningcategory").textContent = question.category;
   document.getElementById("reasoningcontext").textContent = "Two qualifications: A = " + question.context.a + "; B = " + question.context.b + ". Only these two count.";
