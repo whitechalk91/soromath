@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="styles/equation.css?v=20261214">
   <link rel="stylesheet" href="styles/mathproperties.css?v=20261214">
   <link rel="stylesheet" href="styles/focustraining.css?v=focus-calculations-1">
+  <link rel="stylesheet" href="styles/memory.css">
   <link rel="stylesheet" href="styles/reasoning.css?v=reasoning-modules-34">
   <link rel="stylesheet" href="styles/options.css">
   <link rel="stylesheet" href="styles/toppart.css">
@@ -123,7 +124,8 @@
   <script src="flashprofile/profilemodemenu.js"></script>
 
 
-  <script src="script.js?v=reasoning-modules-1"></script>
+  <script src="script.js?v=memory-1"></script>
+  <script defer src="memory.js"></script>
 
 </head>
 
@@ -147,6 +149,7 @@
     <button id="reasoningbutton" class="zulubutton tabbutton" title="GMAT reasoning" aria-label="GMAT reasoning" onclick="reasoningOpen()">
       <span class="propertytablabel" aria-hidden="true">GMAT</span>
     </button>
+    <button id="memorybutton" class="zulubutton tabbutton" onclick="switchtab('memory')"><span class="propertytablabel">Memory</span></button>
     <button id="mathpropertiesbutton" class="zulubutton tabbutton" title="Math properties" aria-label="Math properties" onclick="switchtab('mathproperties')">
       <span class="propertytablabel" aria-hidden="true">a+b</span>
     </button>
@@ -174,6 +177,7 @@
 
   </div>
 
+  <section id="memory" style="display:none" aria-label="Working memory"></section>
   <section id="reasoning" class="reasoning-panel" style="display:none" aria-labelledby="reasoningtitle">
     <h1 id="reasoningtitle">GMAT reasoning</h1>
     <p>Translate the language, identify the qualifying groups, select a formula, then apply it to employee totals.</p>
