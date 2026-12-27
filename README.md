@@ -75,6 +75,43 @@ Warm-ups and voice practice are excluded; hidden-tab time is paused. Recent
 progress is saved in this browser. Old session history has no per-question
 timing, so individual calculation tracking begins with new answers.
 
+## Verbal Reasoning Academy — Level 1: Language Precision
+
+Open **Verbal / Verbal Reasoning Academy** in the navigation. This update adds the
+five supplied Level 1 modules as a separate academy; the existing GMAT and Memory
+exercises remain available.
+
+1. **Reading Accuracy:** match identical sentences, identify omitted and
+   substituted words, and distinguish changed wording from changed meaning.
+   After answering, word differences are highlighted. Sentences grow longer
+   across the three practice stages.
+2. **Quantifiers:** translate quantity language into expressions and expressions
+   back into sentences, including all, some, none, and inclusive boundaries.
+   Variables and finite group sizes are stated explicitly, and mathematically
+   equivalent distractors are excluded.
+3. **Negation:** negate all, some, none, exact counts, inequalities, and both.
+   Questions distinguish a logical negation from a stronger opposite statement.
+4. **Compound Statements:** use the four-person, two-licence table to select all
+   matching people. Feedback identifies correct, missed, and extra people,
+   including “not both” versus “does not lack both.”
+5. **Complex Negation:** unpack quantities and multiple layers of NOT, including
+   counting failures and held versus missing licences. Explanations show the
+   transformations step by step.
+
+Each module has a worked lesson and three selectable stages, with randomized
+20-question sessions. Score at least 17/20 (85%) at each stage to mark a module
+mastered; the next unfinished stage is recommended. This is a training checkpoint,
+not a standardized assessment. Sessions have no time limit or speed requirement.
+Accuracy, average response time, streaks, stage scores, and progress are saved
+under `soromath.verbal-academy.v1`, separately from other app history. Navigation,
+hidden pages, and answer-review time do not inflate the next answer's timing.
+Reloading restores the exact question, choice order, selection, and feedback.
+Completed sessions include a review of incorrect answers. Practice remains usable
+if browser storage is blocked or full, with an unsaved-progress notice.
+
+This release implements the supplied five Level 1 modules. The remaining 25
+modules in the proposed six-level academy await their curriculum outlines.
+
 ## GMAT reasoning: modules 1–4
 
 Open **GMAT / GMAT reasoning** in the navigation bar. Each module has a separate
