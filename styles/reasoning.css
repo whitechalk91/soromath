@@ -77,6 +77,16 @@
 .reasoning-footer{ margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--window_border); }
 .reasoning-note{ font-size: 14px; opacity: 0.85; }
 .reasoning-guide{ margin-top: 20px; padding: 16px; border: 1px solid var(--window_border); border-radius: 6px; }
+.reasoning-truth{ margin: 18px 0; }
+.reasoning-truth summary{ font-weight: bold; cursor: pointer; }
+.reasoning-truth-grid{ display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.reasoning-truth table{ border-spacing: 0; width: 100%; text-align: center; font-size: clamp(13px,2vw,16px); }
+.reasoning-truth caption{ text-align: left; font-weight: bold; padding: 8px; border-left: 4px solid var(--window_border); background: var(--button_background); }
+.reasoning-truth .matches caption{ border-color: #279e72; }
+.reasoning-truth th, .reasoning-truth td{ padding: 5px 2px; border-bottom: 1px solid var(--window_border); overflow-wrap: anywhere; }
+.reasoning-truth .differs{ background: rgba(220,151,40,.17); font-weight: bold; }
+.reasoning-guide h3{ margin-top: 20px; }
+@media(max-width: 760px){ .reasoning-truth-grid{ grid-template-columns: 1fr; } }
 .reasoning-guide summary{ cursor: pointer; font-weight: bold; }
 .reasoning-guide dl{ display: grid; grid-template-columns: minmax(100px, 1fr) 2fr; gap: 10px 16px; }
 .reasoning-guide dt{ font-weight: bold; }
