@@ -85,7 +85,7 @@ const reasoningBank = (() => {
           id: key, concept: id, kind, category, context,
           prompt: kind === "language" ? "An employee " + forms[form][0] + "." : "Select employees who " + forms[form][1] + ".",
           definition: "Let x be the number of " + (measure === "missing" ? "missing" : "held") + " qualifications. x can be 0, 1, or 2.",
-          scope: "count", correctChoice: operator + n,
+          scope: "count", measure, correctChoice: operator + n,
           correctMask: kind === "language" ? mask([0, 1, 2], x => compare[operator](x, n)) : groupMask,
           explanation: negation + "Possible " + measure + " counts: " + list(allowed) + ". " + (operator === "le" || operator === "ge" ? "At most and at least include the endpoint. " : operator === "lt" || operator === "gt" ? "A strict comparison excludes the endpoint. " : "") + "Count " + (measure === "missing" ? "what is missing, rather than what is held." : "the qualifications that are held.")
         });
