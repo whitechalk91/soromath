@@ -1,0 +1,29 @@
+#memory{max-width:800px;margin:20px auto;padding:clamp(16px,4vw,36px);background:var(--window_background);color:var(--text_color);border:1px solid var(--button_border);border-radius:18px;font:17px/1.5 system-ui,sans-serif;scroll-margin:12px}
+#memory h2{font-size:clamp(26px,5vw,38px);letter-spacing:-.035em;margin:6px 0 20px;outline:none}
+#memory h3{margin:8px 0 0;font-size:22px}
+#memory small{font-weight:650;letter-spacing:.05em;font-size:13px;opacity:.85}
+#memory .plan,#memory article{padding:20px;border:1px solid var(--button_border);border-radius:14px}
+#memory .plan{background:color-mix(in srgb,#36ceae 10%,var(--window_background))}
+#memory progress{display:block;width:100%;accent-color:#24b69c;height:14px;margin-top:12px}
+#memory .cards,#memory .jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px;margin:16px 0}
+#memory article{display:flex;flex-direction:column}
+#memory article p{margin:6px 0 20px}
+#memory article button{margin-top:auto;align-self:flex-start}
+#memory button{font:600 16px system-ui;color:inherit;background:var(--button_background);border:1px solid var(--button_border);border-radius:9px;min-height:46px;padding:10px 16px;cursor:pointer}
+#memory button:hover:not(:disabled),#memory button:focus-visible{outline:2px solid #32bfaa;outline-offset:1px}
+#memory button:disabled{opacity:.4;cursor:default}
+#memory button.go,#memory .lit{background:#64e2c4;color:#092b29}
+#memory details{border-top:1px solid var(--button_border);padding:16px 0}
+#memory summary{cursor:pointer;font-weight:650}
+#memory a{color:inherit;text-decoration-color:#31bd9e;text-underline-offset:4px}
+#memory table{width:100%;text-align:left;font-size:clamp(13px,2vw,16px)}
+#memory th,#memory td{padding:6px 2px}
+#memory .row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:10px 0}
+#memory .stage,#memory .entry{text-align:center;padding:16px;background:var(--button_background);border-radius:12px;margin:16px 0}
+#memory .stage strong{display:block;font-size:clamp(32px,6vw,56px);padding:32px 0}
+#memory .entry{font-size:22px;font-weight:bold}
+#memory .grid{display:grid;grid-template-columns:repeat(3,1fr);max-width:330px;margin:16px auto;gap:8px}
+#memory .grid>*{border:1px solid currentColor;border-radius:9px;font-size:22px;line-height:48px;padding:0}
+#memory .grid button:nth-child(10){grid-column:2}
+#memory .lit{font-weight:800;outline:3px solid #64e2c4}
+#memory .stage+button{width:100%}
