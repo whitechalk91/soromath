@@ -1,7 +1,7 @@
 const synth = window.speechSynthesis;
 
 
-let tabs = ["flashproblems", "focustraining", "reasoning", "memory", "mathproperties", "generalsettings", "flashprofile"];
+let tabs = ["flashproblems", "focustraining", "reasoning", "memory", "verbalacademy", "mathproperties", "generalsettings", "flashprofile"];
 let currenttab = "flashproblems";
 
 let currentmode = ["addition"];
@@ -276,6 +276,7 @@ function settab(tab){
 function switchtab(tab, doswitch=true){
 
   if(typeof reasoningTabChanged === "function") reasoningTabChanged(tab);
+  if(typeof verbalTabChanged === "function") verbalTabChanged(tab);
   if(tab != "flashproblems"){
     let input = document.getElementById("template1input");
     if(input != null) input.blur();
