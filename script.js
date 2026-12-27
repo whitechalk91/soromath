@@ -1,7 +1,7 @@
 const synth = window.speechSynthesis;
 
 
-let tabs = ["flashproblems", "focustraining", "reasoning", "mathproperties", "generalsettings", "flashprofile"];
+let tabs = ["flashproblems", "focustraining", "reasoning", "memory", "mathproperties", "generalsettings", "flashprofile"];
 let currenttab = "flashproblems";
 
 let currentmode = ["addition"];
